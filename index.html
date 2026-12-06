@@ -1,0 +1,3268 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Panel de Análisis · Lengua Castellana y Literatura</title>
+    <!-- Tipografía Inter desde Google Fonts con respaldo del sistema -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+    <!-- Librerías externas: SheetJS (Excel), Chart.js (Gráficos) y jsPDF (Exportación PDF) -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+
+    <style>
+        /* ==========================================================================
+           VARIABLES DE DISEÑO Y PALETA PASTEL EDITORIAL
+           ========================================================================== */
+        :root {
+            --bg-app: #f7f5f2;
+            --bg-surface: #ffffff;
+            --bg-subtle: #fcfbfa;
+            --bg-hover: #f3eff7;
+
+            --text-main: #23272f;
+            --text-muted: #5f6672;
+            --text-soft: #858d99;
+
+            --border-light: #e6e2dc;
+            --border-medium: #d5cfc6;
+
+            /* Colores en tonos pastel sofisticados */
+            --pastel-lavanda: #e6def5;
+            --pastel-lavanda-dark: #6b5299;
+            --pastel-menta: #d8efe3;
+            --pastel-menta-dark: #2c6e4f;
+            --pastel-melocoton: #fae3d4;
+            --pastel-melocoton-dark: #9c4f24;
+            --pastel-cielo: #dcecf8;
+            --pastel-cielo-dark: #2b5c85;
+            --pastel-rosa: #f7dce6;
+            --pastel-rosa-dark: #8f3d5c;
+            --pastel-limon: #f6f0c8;
+            --pastel-limon-dark: #756516;
+
+            --accent-primary: #6b5299;
+            --accent-primary-hover: #573f82;
+            --accent-secondary: #2c6e4f;
+            --accent-danger: #a8384b;
+            --accent-danger-hover: #8a2939;
+
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 18px;
+            --radius-xl: 24px;
+            --radius-pill: 999px;
+
+            --shadow-xs: 0 1px 2px rgba(35, 39, 47, 0.04);
+            --shadow-sm: 0 4px 12px rgba(35, 39, 47, 0.05);
+            --shadow-md: 0 10px 28px rgba(35, 39, 47, 0.07);
+            --shadow-lg: 0 20px 45px rgba(35, 39, 47, 0.11);
+
+            --transition: all 0.22s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        /* ==========================================================================
+           RESET Y ESTILOS BASE
+           ========================================================================== */
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background:
+                radial-gradient(circle at 8% 5%, rgba(230, 222, 245, 0.65) 0%, transparent 38%),
+                radial-gradient(circle at 92% 12%, rgba(216, 239, 227, 0.6) 0%, transparent 40%),
+                radial-gradient(circle at 50% 95%, rgba(250, 227, 212, 0.45) 0%, transparent 45%),
+                var(--bg-app);
+            color: var(--text-main);
+            line-height: 1.55;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* ==========================================================================
+           CABECERA SUPERIOR DEL DEPARTAMENTO
+           ========================================================================== */
+        .app-header {
+            background: rgba(255, 255, 255, 0.88);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-light);
+            position: sticky;
+            top: 0;
+            z-index: 40;
+            box-shadow: var(--shadow-xs);
+        }
+
+        .header-inner {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 14px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .brand-box {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .brand-badge {
+            width: 46px;
+            height: 46px;
+            border-radius: var(--radius-md);
+            background: linear-gradient(135deg, var(--pastel-lavanda) 0%, var(--pastel-melocoton) 100%);
+            border: 1px solid var(--border-medium);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.35rem;
+            box-shadow: var(--shadow-xs);
+            flex-shrink: 0;
+        }
+
+        .brand-title-group h1 {
+            margin: 0;
+            font-size: 1.15rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            color: var(--text-main);
+        }
+
+        .brand-title-group p {
+            margin: 2px 0 0;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .header-status-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .status-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 6px 13px;
+            border-radius: var(--radius-pill);
+            font-size: 0.78rem;
+            font-weight: 600;
+            background: var(--pastel-cielo);
+            color: var(--pastel-cielo-dark);
+            border: 1px solid rgba(43, 92, 133, 0.15);
+        }
+
+        .status-chip.active {
+            background: var(--pastel-menta);
+            color: var(--pastel-menta-dark);
+            border-color: rgba(44, 110, 79, 0.2);
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: currentColor;
+        }
+
+        /* ==========================================================================
+           CONTENEDOR PRINCIPAL
+           ========================================================================== */
+        .main-container {
+            max-width: 1280px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 28px 24px 48px;
+            flex: 1;
+        }
+
+        /* ==========================================================================
+           BOTONES REUTILIZABLES
+           ========================================================================== */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 11px 20px;
+            border-radius: var(--radius-md);
+            font-family: inherit;
+            font-size: 0.92rem;
+            font-weight: 600;
+            cursor: pointer;
+            border: 1px solid transparent;
+            transition: var(--transition);
+            text-decoration: none;
+            user-select: none;
+        }
+
+        .btn:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        .btn-primary {
+            background: var(--accent-primary);
+            color: #ffffff;
+            box-shadow: 0 4px 14px rgba(107, 82, 153, 0.25);
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: var(--accent-primary-hover);
+            transform: translateY(-1px);
+            box-shadow: 0 6px 18px rgba(107, 82, 153, 0.32);
+        }
+
+        .btn-secondary {
+            background: var(--pastel-menta);
+            color: var(--pastel-menta-dark);
+            border-color: rgba(44, 110, 79, 0.25);
+        }
+
+        .btn-secondary:hover:not(:disabled) {
+            background: #c7e6d6;
+            transform: translateY(-1px);
+        }
+
+        .btn-outline {
+            background: var(--bg-surface);
+            color: var(--text-main);
+            border-color: var(--border-medium);
+            box-shadow: var(--shadow-xs);
+        }
+
+        .btn-outline:hover:not(:disabled) {
+            background: var(--bg-hover);
+            border-color: var(--accent-primary);
+            color: var(--accent-primary);
+            transform: translateY(-1px);
+        }
+
+        .btn-danger {
+            background: var(--pastel-rosa);
+            color: var(--accent-danger);
+            border-color: rgba(168, 56, 75, 0.24);
+        }
+
+        .btn-danger:hover:not(:disabled) {
+            background: #f0c7d6;
+            transform: translateY(-1px);
+        }
+
+        .btn-sm {
+            padding: 7px 13px;
+            font-size: 0.82rem;
+            border-radius: var(--radius-sm);
+        }
+
+        /* ==========================================================================
+           PORTADA / ZONA DE CARGA INICIAL
+           ========================================================================== */
+        .hero-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-xl);
+            padding: 36px;
+            box-shadow: var(--shadow-md);
+        }
+
+        .hero-grid {
+            display: grid;
+            grid-template-columns: 1.15fr 0.85fr;
+            gap: 32px;
+            align-items: center;
+        }
+
+        .hero-eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 14px;
+            border-radius: var(--radius-pill);
+            background: var(--pastel-lavanda);
+            color: var(--pastel-lavanda-dark);
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-bottom: 14px;
+        }
+
+        .hero-title {
+            margin: 0 0 12px;
+            font-size: clamp(1.6rem, 3vw, 2.25rem);
+            line-height: 1.18;
+            font-weight: 700;
+            letter-spacing: -0.025em;
+            color: var(--text-main);
+        }
+
+        .hero-subtitle {
+            margin: 0 0 24px;
+            font-size: 1rem;
+            color: var(--text-muted);
+            max-width: 60ch;
+        }
+
+        .hero-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .hero-highlights {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-top: 8px;
+        }
+
+        .highlight-pill {
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-md);
+            padding: 12px 14px;
+        }
+
+        .highlight-pill strong {
+            display: block;
+            font-size: 0.85rem;
+            color: var(--text-main);
+            margin-bottom: 3px;
+        }
+
+        .highlight-pill span {
+            font-size: 0.77rem;
+            color: var(--text-muted);
+        }
+
+        /* Zona Dropzone Excel */
+        .dropzone {
+            border: 2px dashed var(--border-medium);
+            border-radius: var(--radius-lg);
+            background: linear-gradient(180deg, #fcfbfa 0%, #f7f4fb 100%);
+            padding: 34px 24px;
+            text-align: center;
+            transition: var(--transition);
+            cursor: pointer;
+            position: relative;
+        }
+
+        .dropzone:hover,
+        .dropzone.drag-over {
+            border-color: var(--accent-primary);
+            background: linear-gradient(180deg, #f5f0fc 0%, #ece4f9 100%);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .dropzone-icon {
+            width: 64px;
+            height: 64px;
+            margin: 0 auto 14px;
+            border-radius: var(--radius-lg);
+            background: var(--pastel-menta);
+            color: var(--pastel-menta-dark);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            box-shadow: var(--shadow-xs);
+        }
+
+        .dropzone h3 {
+            margin: 0 0 8px;
+            font-size: 1.08rem;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .dropzone p {
+            margin: 0 0 18px;
+            font-size: 0.86rem;
+            color: var(--text-muted);
+        }
+
+        .dropzone-meta {
+            margin-top: 16px;
+            font-size: 0.76rem;
+            color: var(--text-soft);
+        }
+
+        #excelFileInput {
+            display: none;
+        }
+
+        /* ==========================================================================
+           NAVEGACIÓN POR PESTAÑAS Y FILTROS
+           ========================================================================== */
+        .workspace-header {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-lg);
+            padding: 14px 18px;
+            margin-bottom: 22px;
+            box-shadow: var(--shadow-xs);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .tabs-nav {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 16px;
+            border-radius: var(--radius-md);
+            border: 1px solid transparent;
+            background: transparent;
+            color: var(--text-muted);
+            font-family: inherit;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .tab-btn:hover {
+            background: var(--bg-hover);
+            color: var(--text-main);
+        }
+
+        .tab-btn.active {
+            background: var(--pastel-lavanda);
+            color: var(--pastel-lavanda-dark);
+            border-color: rgba(107, 82, 153, 0.22);
+            box-shadow: var(--shadow-xs);
+        }
+
+        .filter-bar {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .filter-group {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .filter-group label {
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        .filter-select {
+            padding: 7px 12px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border-medium);
+            background: var(--bg-subtle);
+            color: var(--text-main);
+            font-family: inherit;
+            font-size: 0.84rem;
+            font-weight: 500;
+            cursor: pointer;
+            outline: none;
+            transition: var(--transition);
+        }
+
+        .filter-select:focus {
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 0 3px rgba(107, 82, 153, 0.14);
+        }
+
+        /* ==========================================================================
+           TARJETAS DE RESUMEN (KPIs PASTEL)
+           ========================================================================== */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .kpi-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-lg);
+            padding: 18px 20px;
+            box-shadow: var(--shadow-xs);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .kpi-card::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+        }
+
+        .kpi-card.pastel-lavanda::before { background: var(--pastel-lavanda); }
+        .kpi-card.pastel-menta::before { background: var(--pastel-menta); }
+        .kpi-card.pastel-melocoton::before { background: var(--pastel-melocoton); }
+        .kpi-card.pastel-cielo::before { background: var(--pastel-cielo); }
+
+        .kpi-label {
+            font-size: 0.78rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+        }
+
+        .kpi-value {
+            font-size: 1.7rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            color: var(--text-main);
+            line-height: 1.15;
+        }
+
+        .kpi-sub {
+            margin-top: 6px;
+            font-size: 0.78rem;
+            color: var(--text-soft);
+        }
+
+        /* ==========================================================================
+           SECCIONES POR NIVEL / CURSO Y TABLAS
+           ========================================================================== */
+        .level-section {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-lg);
+            margin-bottom: 22px;
+            box-shadow: var(--shadow-xs);
+            overflow: hidden;
+        }
+
+        .level-header {
+            padding: 15px 22px;
+            background: linear-gradient(90deg, var(--pastel-lavanda) 0%, var(--pastel-cielo) 100%);
+            border-bottom: 1px solid var(--border-light);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .level-header.seguimiento-theme {
+            background: linear-gradient(90deg, var(--pastel-menta) 0%, var(--pastel-melocoton) 100%);
+        }
+
+        .level-title-wrap {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .level-title {
+            margin: 0;
+            font-size: 1.08rem;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .stage-pill {
+            padding: 3px 10px;
+            border-radius: var(--radius-pill);
+            background: rgba(255, 255, 255, 0.82);
+            color: var(--text-main);
+            font-size: 0.75rem;
+            font-weight: 600;
+            border: 1px solid rgba(35, 39, 47, 0.08);
+        }
+
+        .level-summary-pills {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            font-size: 0.78rem;
+            font-weight: 600;
+        }
+
+        .mini-badge {
+            padding: 4px 10px;
+            border-radius: var(--radius-pill);
+            background: rgba(255, 255, 255, 0.85);
+            color: var(--text-main);
+        }
+
+        .table-responsive {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table.data-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.86rem;
+        }
+
+        table.data-table th {
+            text-align: left;
+            padding: 12px 14px;
+            background: var(--bg-subtle);
+            color: var(--text-muted);
+            font-weight: 600;
+            font-size: 0.77rem;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            border-bottom: 1px solid var(--border-light);
+            white-space: nowrap;
+        }
+
+        table.data-table td {
+            padding: 13px 14px;
+            border-bottom: 1px solid var(--border-light);
+            vertical-align: top;
+            color: var(--text-main);
+        }
+
+        table.data-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        table.data-table tbody tr:hover {
+            background: var(--bg-subtle);
+        }
+
+        .num-col {
+            text-align: right;
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+        }
+
+        .pct-chip {
+            display: inline-block;
+            padding: 3px 9px;
+            border-radius: var(--radius-pill);
+            font-weight: 700;
+            font-size: 0.8rem;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .pct-aprobado {
+            background: var(--pastel-menta);
+            color: var(--pastel-menta-dark);
+        }
+
+        .pct-suspenso {
+            background: var(--pastel-melocoton);
+            color: var(--pastel-melocoton-dark);
+        }
+
+        .pct-suspenso-alto {
+            background: var(--pastel-rosa);
+            color: var(--pastel-rosa-dark);
+        }
+
+        .text-block {
+            min-width: 165px;
+            max-width: 280px;
+            font-size: 0.83rem;
+            line-height: 1.45;
+            white-space: pre-line;
+        }
+
+        .criteria-checklist {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            min-width: 190px;
+            max-width: 310px;
+        }
+
+        .criterion-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 2px 7px;
+            border-radius: var(--radius-pill);
+            font-size: 0.73rem;
+            font-weight: 600;
+            border: 1px solid transparent;
+        }
+
+        .criterion-chip.worked {
+            background: var(--pastel-menta);
+            color: var(--pastel-menta-dark);
+            border-color: rgba(44, 110, 79, 0.25);
+        }
+
+        .criterion-chip.unworked {
+            background: #f4f3f1;
+            color: var(--text-soft);
+            border-color: var(--border-light);
+            opacity: 0.78;
+        }
+
+        .meta-sub {
+            display: block;
+            font-size: 0.75rem;
+            color: var(--text-soft);
+            margin-top: 2px;
+        }
+
+        /* ==========================================================================
+           GRÁFICOS (PESTAÑA 1)
+           ========================================================================== */
+        .charts-header-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-lg);
+            padding: 20px 22px;
+            margin-top: 28px;
+            box-shadow: var(--shadow-xs);
+        }
+
+        .section-heading-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 16px;
+        }
+
+        .section-heading-row h3 {
+            margin: 0;
+            font-size: 1.08rem;
+            font-weight: 700;
+        }
+
+        .section-heading-row p {
+            margin: 2px 0 0;
+            font-size: 0.82rem;
+            color: var(--text-muted);
+        }
+
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        .chart-box {
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-md);
+            padding: 16px;
+        }
+
+        .chart-box h4 {
+            margin: 0 0 12px;
+            font-size: 0.92rem;
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        .chart-canvas-wrap {
+            position: relative;
+            height: 290px;
+            width: 100%;
+        }
+
+        /* ==========================================================================
+           PESTAÑA 3: EXPORTACIÓN PDF Y REINICIO
+           ========================================================================== */
+        .export-grid {
+            display: grid;
+            grid-template-columns: 1.25fr 0.75fr;
+            gap: 22px;
+        }
+
+        .export-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-lg);
+            padding: 26px;
+            box-shadow: var(--shadow-xs);
+        }
+
+        .export-card h3 {
+            margin: 0 0 8px;
+            font-size: 1.15rem;
+            font-weight: 700;
+        }
+
+        .export-card p {
+            margin: 0 0 18px;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        .pdf-preview-mockup {
+            background: linear-gradient(145deg, var(--pastel-lavanda) 0%, #faf8fd 48%, var(--pastel-menta) 100%);
+            border: 1px solid var(--border-medium);
+            border-radius: var(--radius-md);
+            padding: 22px;
+            margin-bottom: 20px;
+        }
+
+        .pdf-tag {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: var(--radius-pill);
+            background: #ffffff;
+            color: var(--pastel-lavanda-dark);
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 10px;
+        }
+
+        .pdf-preview-mockup h4 {
+            margin: 0 0 6px;
+            font-size: 1.05rem;
+            color: var(--text-main);
+        }
+
+        .pdf-checklist {
+            list-style: none;
+            padding: 0;
+            margin: 12px 0 0;
+            font-size: 0.84rem;
+            color: var(--text-main);
+        }
+
+        .pdf-checklist li {
+            padding: 4px 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .danger-zone-box {
+            border: 1px solid rgba(168, 56, 75, 0.25);
+            background: #fff9fa;
+            border-radius: var(--radius-md);
+            padding: 18px;
+            margin-top: 14px;
+        }
+
+        /* ==========================================================================
+           MODALES (INSTRUCCIONES Y CONFIRMACIÓN)
+           ========================================================================== */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(25, 29, 38, 0.48);
+            backdrop-filter: blur(4px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 18px;
+            z-index: 100;
+        }
+
+        .modal-backdrop.open {
+            display: flex;
+        }
+
+        .modal-dialog {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-xl);
+            max-width: 740px;
+            width: 100%;
+            max-height: 88vh;
+            display: flex;
+            flex-direction: column;
+            box-shadow: var(--shadow-lg);
+            overflow: hidden;
+            animation: modalPop 0.2s ease-out;
+        }
+
+        @keyframes modalPop {
+            from { opacity: 0; transform: scale(0.96) translateY(8px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        .modal-header {
+            padding: 18px 24px;
+            background: linear-gradient(90deg, var(--pastel-lavanda) 0%, var(--pastel-cielo) 100%);
+            border-bottom: 1px solid var(--border-light);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .modal-header h3 {
+            margin: 0;
+            font-size: 1.08rem;
+            font-weight: 700;
+        }
+
+        .modal-close {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            border: none;
+            background: rgba(255, 255, 255, 0.85);
+            color: var(--text-main);
+            font-size: 1.15rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+        }
+
+        .modal-close:hover {
+            background: #ffffff;
+            transform: rotate(90deg);
+        }
+
+        .modal-body {
+            padding: 22px 24px;
+            overflow-y: auto;
+            font-size: 0.9rem;
+            color: var(--text-main);
+        }
+
+        .modal-body h4 {
+            margin: 16px 0 6px;
+            font-size: 0.96rem;
+            color: var(--pastel-lavanda-dark);
+        }
+
+        .modal-body h4:first-child {
+            margin-top: 0;
+        }
+
+        .columns-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .col-item {
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-sm);
+            padding: 7px 10px;
+            font-size: 0.79rem;
+        }
+
+        .col-item strong {
+            color: var(--accent-primary);
+        }
+
+        .modal-footer {
+            padding: 14px 24px;
+            border-top: 1px solid var(--border-light);
+            background: var(--bg-subtle);
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+
+        /* ==========================================================================
+           MENSAJES DE AVISO (TOAST / BANNER)
+           ========================================================================== */
+        .notice-banner {
+            display: none;
+            padding: 13px 18px;
+            border-radius: var(--radius-md);
+            margin-bottom: 18px;
+            font-size: 0.88rem;
+            font-weight: 500;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            border: 1px solid transparent;
+        }
+
+        .notice-banner.visible {
+            display: flex;
+        }
+
+        .notice-banner.info {
+            background: var(--pastel-cielo);
+            color: var(--pastel-cielo-dark);
+            border-color: rgba(43, 92, 133, 0.2);
+        }
+
+        .notice-banner.success {
+            background: var(--pastel-menta);
+            color: var(--pastel-menta-dark);
+            border-color: rgba(44, 110, 79, 0.22);
+        }
+
+        .notice-banner.error {
+            background: var(--pastel-rosa);
+            color: var(--pastel-rosa-dark);
+            border-color: rgba(143, 61, 92, 0.25);
+        }
+
+        .notice-close {
+            background: none;
+            border: none;
+            font-size: 1.1rem;
+            cursor: pointer;
+            color: inherit;
+            font-weight: 700;
+            padding: 0 4px;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* ==========================================================================
+           PIE DE PÁGINA SOLICITADO
+           ========================================================================== */
+        .app-footer {
+            background: rgba(255, 255, 255, 0.9);
+            border-top: 1px solid var(--border-light);
+            padding: 20px 24px;
+            margin-top: auto;
+        }
+
+        .footer-inner {
+            max-width: 1280px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            flex-wrap: wrap;
+            font-size: 0.86rem;
+            color: var(--text-muted);
+        }
+
+        .footer-credit {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .footer-credit a {
+            color: var(--accent-primary);
+            font-weight: 600;
+            text-decoration: none;
+            border-bottom: 1px dashed rgba(107, 82, 153, 0.45);
+            transition: var(--transition);
+        }
+
+        .footer-credit a:hover {
+            color: var(--accent-primary-hover);
+            border-bottom-style: solid;
+        }
+
+        /* ==========================================================================
+           DISEÑO RESPONSIVE (MÓVIL Y TABLET)
+           ========================================================================== */
+        @media (max-width: 980px) {
+            .hero-grid,
+            .export-grid,
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .kpi-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .hero-highlights {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .header-inner {
+                padding: 12px 16px;
+            }
+
+            .main-container {
+                padding: 18px 14px 36px;
+            }
+
+            .hero-card,
+            .export-card {
+                padding: 22px 18px;
+                border-radius: var(--radius-lg);
+            }
+
+            .kpi-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .btn {
+                width: 100%;
+            }
+
+            .filter-bar {
+                width: 100%;
+            }
+
+            .filter-group {
+                flex: 1 1 140px;
+            }
+
+            .filter-select {
+                width: 100%;
+            }
+
+            .footer-inner {
+                flex-direction: column;
+                text-align: center;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ======================================================================
+         CABECERA SUPERIOR
+         ====================================================================== -->
+    <header class="app-header">
+        <div class="header-inner">
+            <div class="brand-box">
+                <div class="brand-badge" aria-hidden="true">📚</div>
+                <div class="brand-title-group">
+                    <h1>Departamento de Lengua Castellana y Literatura</h1>
+                    <p>Panel de Análisis de Resultados y Seguimiento de la Programación</p>
+                </div>
+            </div>
+
+            <div class="header-status-group">
+                <span id="datasetStatusChip" class="status-chip">
+                    <span class="status-dot"></span>
+                    <span id="datasetStatusText">Sin datos cargados</span>
+                </span>
+            </div>
+        </div>
+    </header>
+
+    <!-- ======================================================================
+         CONTENIDO PRINCIPAL
+         ====================================================================== -->
+    <main class="main-container">
+
+        <!-- Banner de mensajes (sustituye a alert/confirm) -->
+        <div id="noticeBanner" class="notice-banner" role="alert">
+            <span id="noticeMessage"></span>
+            <button type="button" class="notice-close" id="closeNoticeBtn" aria-label="Cerrar aviso">&times;</button>
+        </div>
+
+        <!-- ==================================================================
+             PORTADA / ZONA DE CARGA INICIAL
+             ================================================================== -->
+        <section id="landingSection" class="hero-card">
+            <div class="hero-grid">
+                <div>
+                    <span class="hero-eyebrow">✨ Evaluación Departamental · Excel a Informe</span>
+                    <h2 class="hero-title">Analiza los resultados y el seguimiento didáctico de tu departamento</h2>
+                    <p class="hero-subtitle">
+                        Adjunta el archivo Excel con los registros de evaluación y programación de Lengua Castellana y Literatura
+                        para obtener tablas ordenadas por nivel y asignatura, gráficos comparativos y un informe PDF paginado en tonos pastel.
+                    </p>
+
+                    <div class="hero-actions">
+                        <button type="button" id="openInstructionsBtn" class="btn btn-outline">
+                            📖 Instrucciones de uso
+                        </button>
+                        <button type="button" id="loadDemoBtn" class="btn btn-secondary">
+                            🧪 Probar con datos ficticios
+                        </button>
+                    </div>
+
+                    <div class="hero-highlights">
+                        <div class="highlight-pill">
+                            <strong>1. Análisis del aprendizaje</strong>
+                            <span>Aprobados, suspensos, porcentajes y gráficos por nivel y asignatura.</span>
+                        </div>
+                        <div class="highlight-pill">
+                            <strong>2. Seguimiento programación</strong>
+                            <span>Situaciones, criterios, valoración, diversidad y mejoras.</span>
+                        </div>
+                        <div class="highlight-pill">
+                            <strong>3. Exportación PDF pastel</strong>
+                            <span>Informe paginado con portada y botón de reinicio seguro.</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Zona para adjuntar el Excel -->
+                <div>
+                    <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="Adjuntar archivo Excel">
+                        <input type="file" id="excelFileInput" accept=".xlsx,.xls,.csv" />
+                        <div class="dropzone-icon" aria-hidden="true">📊</div>
+                        <h3>Adjunta aquí tu archivo Excel</h3>
+                        <p>Arrastra el documento (.xlsx, .xls o .csv) o haz clic para seleccionarlo desde tu equipo.</p>
+                        <button type="button" id="selectFileBtn" class="btn btn-primary">
+                            📂 Seleccionar archivo Excel
+                        </button>
+                        <div class="dropzone-meta">
+                            Formato esperado de 15 columnas · Procesamiento local en tu navegador
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================================================================
+             ESPACIO DE TRABAJO ANALÍTICO (TRAS CARGAR EXCEL O PRUEBA)
+             ================================================================== -->
+        <section id="workspaceSection" class="hidden">
+
+            <!-- Barra superior de pestañas y filtros -->
+            <div class="workspace-header">
+                <nav class="tabs-nav" role="tablist" aria-label="Pestañas del panel de análisis">
+                    <button type="button" id="tabBtnAprendizaje" class="tab-btn active" role="tab" aria-selected="true" data-tab="aprendizaje">
+                        📈 Análisis del aprendizaje
+                    </button>
+                    <button type="button" id="tabBtnSeguimiento" class="tab-btn" role="tab" aria-selected="false" data-tab="seguimiento">
+                        📝 Seguimiento de la programación
+                    </button>
+                    <button type="button" id="tabBtnExportacion" class="tab-btn" role="tab" aria-selected="false" data-tab="exportacion">
+                        📄 Exportación
+                    </button>
+                </nav>
+
+                <div class="filter-bar" id="globalFiltersBar">
+                    <div class="filter-group">
+                        <label for="filterNivel">Nivel / Curso:</label>
+                        <select id="filterNivel" class="filter-select">
+                            <option value="ALL">Todos los niveles</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label for="filterAsignatura">Asignatura:</label>
+                        <select id="filterAsignatura" class="filter-select">
+                            <option value="ALL">Todas las asignaturas</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tarjetas KPI generales -->
+            <div class="kpi-grid" id="kpiSummaryGrid">
+                <div class="kpi-card pastel-lavanda">
+                    <div class="kpi-label">Registros analizados</div>
+                    <div class="kpi-value" id="kpiRegistros">0</div>
+                    <div class="kpi-sub" id="kpiSubRegistros">0 niveles · 0 asignaturas</div>
+                </div>
+                <div class="kpi-card pastel-menta">
+                    <div class="kpi-label">Total aprobados</div>
+                    <div class="kpi-value" id="kpiAprobados">0</div>
+                    <div class="kpi-sub" id="kpiPctAprobados">0,0% del total evaluado</div>
+                </div>
+                <div class="kpi-card pastel-melocoton">
+                    <div class="kpi-label">Total suspensos</div>
+                    <div class="kpi-value" id="kpiSuspensos">0</div>
+                    <div class="kpi-sub" id="kpiPctSuspensos">0,0% del total evaluado</div>
+                </div>
+                <div class="kpi-card pastel-cielo">
+                    <div class="kpi-label">Situaciones de aprendizaje</div>
+                    <div class="kpi-value" id="kpiSituaciones">0</div>
+                    <div class="kpi-sub" id="kpiGrupos">0 grupos/docentes registrados</div>
+                </div>
+            </div>
+
+            <!-- ==============================================================
+                 PESTAÑA 1: ANÁLISIS DEL APRENDIZAJE
+                 ============================================================== -->
+            <div id="tabPanelAprendizaje" class="tab-panel" role="tabpanel" aria-labelledby="tabBtnAprendizaje">
+                <div id="aprendizajeLevelsContainer"></div>
+
+                <!-- Gráficos del análisis del aprendizaje -->
+                <div class="charts-header-card" id="chartsSection">
+                    <div class="section-heading-row">
+                        <div>
+                            <h3>📊 Visualización gráfica del aprendizaje</h3>
+                            <p>Comparativa por nivel/curso y asignatura de aprobados, suspensos y porcentajes.</p>
+                        </div>
+                    </div>
+
+                    <div class="charts-grid">
+                        <div class="chart-box">
+                            <h4>Aprobados y suspensos por nivel / curso (nº de alumnado)</h4>
+                            <div class="chart-canvas-wrap">
+                                <canvas id="chartCountsByLevel"></canvas>
+                            </div>
+                        </div>
+
+                        <div class="chart-box">
+                            <h4>Porcentaje de aprobados y suspensos por nivel / curso (%)</h4>
+                            <div class="chart-canvas-wrap">
+                                <canvas id="chartPercentagesByLevel"></canvas>
+                            </div>
+                        </div>
+
+                        <div class="chart-box">
+                            <h4>Aprobados y suspensos por asignatura (nº de alumnado)</h4>
+                            <div class="chart-canvas-wrap">
+                                <canvas id="chartCountsBySubject"></canvas>
+                            </div>
+                        </div>
+
+                        <div class="chart-box">
+                            <h4>Porcentaje de aprobados y suspensos por asignatura (%)</h4>
+                            <div class="chart-canvas-wrap">
+                                <canvas id="chartPercentagesBySubject"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Gráficas por cada nivel y etapa comparando grupos A, B, C... -->
+                    <div id="levelGroupChartsContainer" class="charts-grid" style="margin-top: 20px;"></div>
+                </div>
+            </div>
+
+            <!-- ==============================================================
+                 PESTAÑA 2: SEGUIMIENTO DE LA PROGRAMACIÓN
+                 ============================================================== -->
+            <div id="tabPanelSeguimiento" class="tab-panel hidden" role="tabpanel" aria-labelledby="tabBtnSeguimiento">
+                <div id="seguimientoLevelsContainer"></div>
+            </div>
+
+            <!-- ==============================================================
+                 PESTAÑA 3: EXPORTACIÓN Y REINICIO
+                 ============================================================== -->
+            <div id="tabPanelExportacion" class="tab-panel hidden" role="tabpanel" aria-labelledby="tabBtnExportacion">
+                <div class="export-grid">
+                    <div class="export-card">
+                        <h3>📄 Exportar informe completo en PDF</h3>
+                        <p>
+                            Genera un documento PDF profesional con portada departamental, paleta de colores en tonos pastel,
+                            análisis del aprendizaje (tablas y resumen), seguimiento de la programación y paginación automática.
+                        </p>
+
+                        <div class="pdf-preview-mockup">
+                            <span class="pdf-tag">Estilo Editorial · Tonos Pastel</span>
+                            <h4>Informe de Resultados y Programación · Lengua Castellana y Literatura</h4>
+                            <ul class="pdf-checklist">
+                                <li>✅ Portada con título, fecha, origen de datos y resumen global</li>
+                                <li>✅ Pestaña 1: Aprobados, suspensos y porcentajes ordenados por nivel y asignatura</li>
+                                <li>✅ Pestaña 2: Situaciones, criterios, valoración, diversidad y mejoras</li>
+                                <li>✅ Paginación limpia, encabezados y numeración de páginas</li>
+                            </ul>
+                        </div>
+
+                        <button type="button" id="exportPdfBtn" class="btn btn-primary">
+                            📥 Exportar toda la información en PDF
+                        </button>
+                    </div>
+
+                    <div class="export-card">
+                        <h3>🔄 Gestión de datos de la sesión</h3>
+                        <p>
+                            Si deseas analizar otro archivo Excel o limpiar la sesión actual, puedes borrar todos los datos cargados
+                            y volver a la portada inicial.
+                        </p>
+
+                        <div class="danger-zone-box">
+                            <strong style="display:block; color:var(--accent-danger); margin-bottom:6px;">
+                                Borrar datos y volver a empezar
+                            </strong>
+                            <p style="margin:0 0 14px; font-size:0.84rem; color:var(--text-muted);">
+                                Se eliminarán los registros actuales de la memoria y se restablecerá la portada para cargar un nuevo Excel.
+                            </p>
+                            <button type="button" id="resetDataBtn" class="btn btn-danger">
+                                🗑️ Borrar datos y volver a usar la aplicación
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+    </main>
+
+    <!-- ======================================================================
+         PIE DE PÁGINA
+         ====================================================================== -->
+    <footer class="app-footer">
+        <div class="footer-inner">
+            <div class="footer-credit">
+                <span>Creada por</span>
+                <a href="https://blogsaverroes.juntadeandalucia.es/ellocodelamochila/" target="_blank" rel="noopener noreferrer">
+                    El loco de la mochila
+                </a>
+                <span>en 2026</span>
+            </div>
+            <div>
+                Departamento de Lengua Castellana y Literatura · Herramienta de análisis didáctico
+            </div>
+        </div>
+    </footer>
+
+    <!-- ======================================================================
+         MODAL DE INSTRUCCIONES DE USO
+         ====================================================================== -->
+    <div id="instructionsModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="instructionsModalTitle">
+        <div class="modal-dialog">
+            <div class="modal-header">
+                <h3 id="instructionsModalTitle">📖 Instrucciones de uso y formato del Excel</h3>
+                <button type="button" class="modal-close" id="closeInstructionsBtn" aria-label="Cerrar instrucciones">&times;</button>
+            </div>
+            <div class="modal-body">
+                <h4>1. ¿Cómo empezar?</h4>
+                <p>
+                    Puedes adjuntar tu archivo Excel (<strong>.xlsx</strong>, <strong>.xls</strong> o <strong>.csv</strong>) en la zona de carga
+                    de la portada o pulsar <strong>"Probar con datos ficticios"</strong> para explorar inmediatamente el panel con un ejemplo completo
+                    de ESO y Bachillerato.
+                </p>
+
+                <h4>2. Estructura de las 15 columnas del Excel</h4>
+                <p>
+                    La aplicación lee las filas de datos respetando el orden de las <strong>15 columnas</strong> indicadas (también reconoce encabezados
+                    similares si la primera fila contiene títulos):
+                </p>
+
+                <div class="columns-grid">
+                    <div class="col-item"><strong>Columna 1:</strong> Marca temporal</div>
+                    <div class="col-item"><strong>Columna 2:</strong> Curso (ej. 1º de ESO, 1º de Bachillerato)</div>
+                    <div class="col-item"><strong>Columna 3:</strong> Etapa</div>
+                    <div class="col-item"><strong>Columna 4:</strong> Asignatura</div>
+                    <div class="col-item"><strong>Columna 5:</strong> Grupo</div>
+                    <div class="col-item"><strong>Columna 6:</strong> Situaciones de aprendizaje trabajadas hasta la fecha</div>
+                    <div class="col-item"><strong>Columna 7:</strong> Criterios de evaluación evaluados hasta la fecha</div>
+                    <div class="col-item"><strong>Columna 8:</strong> Valoración general del aprendizaje alcanzado</div>
+                    <div class="col-item"><strong>Columna 9:</strong> Propuestas de mejora</div>
+                    <div class="col-item"><strong>Columna 10:</strong> Docente</div>
+                    <div class="col-item"><strong>Columna 11:</strong> Número total de aprobados</div>
+                    <div class="col-item"><strong>Columna 12:</strong> Porcentaje de suspensos</div>
+                    <div class="col-item"><strong>Columna 13:</strong> Porcentaje de aprobados</div>
+                    <div class="col-item"><strong>Columna 14:</strong> Número total de suspensos</div>
+                    <div class="col-item"><strong>Columna 15:</strong> Seguimiento de las medidas de atención a la diversidad</div>
+                </div>
+
+                <h4>3. Cálculo de porcentajes y ordenación</h4>
+                <p>
+                    Los datos se ordenan de forma natural por nivel educativo (<strong>1º de ESO, 2º de ESO, 3º de ESO, 4º de ESO, 1º de Bachillerato, 2º de Bachillerato</strong>)
+                    y por asignatura. Si algún porcentaje viene vacío o expresado como decimal (por ejemplo <code>0.85</code>), la aplicación lo normaliza o calcula
+                    automáticamente a partir del número de aprobados y suspensos.
+                </p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" id="acceptInstructionsBtn" class="btn btn-primary btn-sm">Entendido</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ======================================================================
+         MODAL DE CONFIRMACIÓN PARA BORRAR DATOS
+         ====================================================================== -->
+    <div id="confirmResetModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="confirmResetTitle">
+        <div class="modal-dialog" style="max-width: 460px;">
+            <div class="modal-header">
+                <h3 id="confirmResetTitle">🗑️ Confirmar borrado de datos</h3>
+                <button type="button" class="modal-close" id="closeResetModalBtn" aria-label="Cerrar ventana">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p style="margin:0;">
+                    ¿Deseas borrar todos los datos cargados y volver a la portada inicial? Esta acción limpiará las tablas,
+                    gráficos y filtros actuales.
+                </p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" id="cancelResetBtn" class="btn btn-outline btn-sm">Cancelar</button>
+                <button type="button" id="confirmResetBtn" class="btn btn-danger btn-sm">Sí, borrar datos</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ======================================================================
+         LÓGICA DE LA APLICACIÓN
+         ====================================================================== -->
+    <script>
+        (function () {
+            'use strict';
+
+            /* ------------------------------------------------------------------
+               ESTADO GLOBAL DE LA APLICACIÓN
+               ------------------------------------------------------------------ */
+            const state = {
+                rawRecords: [],
+                sourceLabel: '',
+                activeTab: 'aprendizaje',
+                selectedNivel: 'ALL',
+                selectedAsignatura: 'ALL',
+                charts: {}
+            };
+
+            /* ------------------------------------------------------------------
+               REFERENCIAS DEL DOM
+               ------------------------------------------------------------------ */
+            const dom = {
+                landingSection: document.getElementById('landingSection'),
+                workspaceSection: document.getElementById('workspaceSection'),
+                dropzone: document.getElementById('dropzone'),
+                excelFileInput: document.getElementById('excelFileInput'),
+                selectFileBtn: document.getElementById('selectFileBtn'),
+                openInstructionsBtn: document.getElementById('openInstructionsBtn'),
+                loadDemoBtn: document.getElementById('loadDemoBtn'),
+
+                instructionsModal: document.getElementById('instructionsModal'),
+                closeInstructionsBtn: document.getElementById('closeInstructionsBtn'),
+                acceptInstructionsBtn: document.getElementById('acceptInstructionsBtn'),
+
+                confirmResetModal: document.getElementById('confirmResetModal'),
+                closeResetModalBtn: document.getElementById('closeResetModalBtn'),
+                cancelResetBtn: document.getElementById('cancelResetBtn'),
+                confirmResetBtn: document.getElementById('confirmResetBtn'),
+
+                datasetStatusChip: document.getElementById('datasetStatusChip'),
+                datasetStatusText: document.getElementById('datasetStatusText'),
+
+                noticeBanner: document.getElementById('noticeBanner'),
+                noticeMessage: document.getElementById('noticeMessage'),
+                closeNoticeBtn: document.getElementById('closeNoticeBtn'),
+
+                tabButtons: {
+                    aprendizaje: document.getElementById('tabBtnAprendizaje'),
+                    seguimiento: document.getElementById('tabBtnSeguimiento'),
+                    exportacion: document.getElementById('tabBtnExportacion')
+                },
+                tabPanels: {
+                    aprendizaje: document.getElementById('tabPanelAprendizaje'),
+                    seguimiento: document.getElementById('tabPanelSeguimiento'),
+                    exportacion: document.getElementById('tabPanelExportacion')
+                },
+
+                filterNivel: document.getElementById('filterNivel'),
+                filterAsignatura: document.getElementById('filterAsignatura'),
+
+                kpiRegistros: document.getElementById('kpiRegistros'),
+                kpiSubRegistros: document.getElementById('kpiSubRegistros'),
+                kpiAprobados: document.getElementById('kpiAprobados'),
+                kpiPctAprobados: document.getElementById('kpiPctAprobados'),
+                kpiSuspensos: document.getElementById('kpiSuspensos'),
+                kpiPctSuspensos: document.getElementById('kpiPctSuspensos'),
+                kpiSituaciones: document.getElementById('kpiSituaciones'),
+                kpiGrupos: document.getElementById('kpiGrupos'),
+
+                aprendizajeLevelsContainer: document.getElementById('aprendizajeLevelsContainer'),
+                seguimientoLevelsContainer: document.getElementById('seguimientoLevelsContainer'),
+
+                exportPdfBtn: document.getElementById('exportPdfBtn'),
+                resetDataBtn: document.getElementById('resetDataBtn')
+            };
+
+            /* ------------------------------------------------------------------
+               DATOS FICTICIOS DE PRUEBA (15 COLUMNAS EXACTAS)
+               ------------------------------------------------------------------ */
+            const DEMO_ROWS = [
+                [
+                    "2026-11-18 10:15:00",
+                    "1º de ESO",
+                    "Educación Secundaria Obligatoria",
+                    "Lengua Castellana y Literatura",
+                    "1º ESO A",
+                    "4 situaciones de aprendizaje (Presentaciones literarias, Noticias de mi entorno, Mitología y relatos, Ortografía en acción)",
+                    "1.1, 1.2, 2.1, 3.1, 4.1, 7.1",
+                    "Valoración positiva en comprensión oral y lectura; se consolida el uso básico de mayúsculas y punto.",
+                    "Reforzar la expresión escrita mediante esquemas previos y dictados breves semanales.",
+                    "Elena Navarro Ruiz",
+                    22,
+                    12.0,
+                    88.0,
+                    3,
+                    "Adaptaciones curriculares no significativas en 2 alumnos con refuerzo en comprensión lectora y lectura guiada."
+                ],
+                [
+                    "2026-11-18 11:02:00",
+                    "1º de ESO",
+                    "Educación Secundaria Obligatoria",
+                    "Lengua Castellana y Literatura",
+                    "1º ESO B",
+                    "4 situaciones de aprendizaje",
+                    "1.1, 1.2, 2.1, 3.1, 4.1, 7.1",
+                    "Nivel adecuado en general, con grupo participativo en exposiciones orales y lectura en voz alta.",
+                    "Trabajar con mayor precisión la coherencia en textos narrativos propios y la acentuación aguda/llana/esdrújula.",
+                    "Elena Navarro Ruiz",
+                    19,
+                    20.83,
+                    79.17,
+                    5,
+                    "Seguimiento de plan de apoyo lingüístico en 3 alumnos; uso de apoyos visuales y tiempos flexibles."
+                ],
+                [
+                    "2026-11-19 09:20:00",
+                    "2º de ESO",
+                    "Educación Secundaria Obligatoria",
+                    "Lengua Castellana y Literatura",
+                    "2º ESO A",
+                    "3 situaciones de aprendizaje (El reportaje cultural, La lírica y el ritmo, Categorías gramaticales)",
+                    "1.2, 2.2, 3.2, 5.1, 6.1, 8.1",
+                    "Buen dominio del análisis morfológico inicial; dificultad puntual en la justificación de argumentos escritos.",
+                    "Incorporar rúbricas visibles de redacción argumentativa y revisión por parejas.",
+                    "Carlos Mendoza Gil",
+                    20,
+                    16.67,
+                    83.33,
+                    4,
+                    "Medidas ordinarias de atención a la diversidad: fraccionamiento de tareas y tutoría individualizada."
+                ],
+                [
+                    "2026-11-19 12:40:00",
+                    "2º de ESO",
+                    "Educación Secundaria Obligatoria",
+                    "Lengua Castellana y Literatura",
+                    "2º ESO B",
+                    "3 situaciones de aprendizaje",
+                    "1.2, 2.2, 3.2, 5.1, 6.1, 8.1",
+                    "Rendimiento irregular; un núcleo de alumnado muestra falta de hábito lector y ortografía descuidada.",
+                    "Dedicar 15 minutos iniciales a lectura dialógica y consolidar reglas de tilde en diptongos e hiatos.",
+                    "Carlos Mendoza Gil",
+                    16,
+                    27.27,
+                    72.73,
+                    6,
+                    "Atención específica con programa de refuerzo educativo y desdoble puntual en talleres de escritura."
+                ],
+                [
+                    "2026-11-20 08:50:00",
+                    "3º de ESO",
+                    "Educación Secundaria Obligatoria",
+                    "Lengua Castellana y Literatura",
+                    "3º ESO A",
+                    "3 situaciones de aprendizaje (Medios de comunicación y veracidad, Edad Media y cantares, Sintaxis simple)",
+                    "1.3, 2.1, 3.2, 5.2, 6.2, 9.1",
+                    "Valoración satisfactoria; el alumnado identifica bien los complementos del predicado y contextualiza textos.",
+                    "Ampliar actividades de comentario crítico sobre desinformación y conectores discursivos.",
+                    "Marta Jiménez Soto",
+                    21,
+                    16.0,
+                    84.0,
+                    4,
+                    "Seguimiento de ACNEAE con adaptación de instrumentos de evaluación y glosario sintáctico de apoyo."
+                ],
+                [
+                    "2026-11-20 10:10:00",
+                    "3º de ESO",
+                    "Educación Secundaria Obligatoria",
+                    "Taller de Comunicación y Oratoria",
+                    "3º ESO B",
+                    "4 situaciones de aprendizaje (Pódcast escolar, Debate respetuoso, Retórica cotidiana, Lectura dramatizada)",
+                    "1.1, 1.3, 2.2, 4.2, 7.2",
+                    "Muy buena evolución en expresión oral y seguridad escénica; mejora notable en la escucha activa.",
+                    "Grabar y autoevaluar intervenciones breves para pulir el registro formal.",
+                    "Marta Jiménez Soto",
+                    23,
+                    8.0,
+                    92.0,
+                    2,
+                    "Agrupamientos flexibles y roles adaptados para favorecer la participación de todo el grupo."
+                ],
+                [
+                    "2026-11-21 11:30:00",
+                    "4º de ESO",
+                    "Educación Secundaria Obligatoria",
+                    "Lengua Castellana y Literatura",
+                    "4º ESO A",
+                    "3 situaciones de aprendizaje (El artículo de opinión, Romanticismo y Realismo, Oración compuesta)",
+                    "1.3, 2.2, 3.3, 5.2, 6.3, 9.2",
+                    "Nivel notable en comentario de textos literarios; conviene afianzar la distinción entre coordinadas y subordinadas.",
+                    "Practicar análisis sintáctico guiado paso a paso y redacción de tribunas de opinión quincenales.",
+                    "Javier Ortega León",
+                    24,
+                    11.11,
+                    88.89,
+                    3,
+                    "Plan de compensación y seguimiento cercano de tareas escritas en alumnado con faltas de asistencia."
+                ],
+                [
+                    "2026-11-21 13:05:00",
+                    "4º de ESO",
+                    "Educación Secundaria Obligatoria",
+                    "Lengua Castellana y Literatura",
+                    "4º ESO B",
+                    "3 situaciones de aprendizaje",
+                    "1.3, 2.2, 3.3, 5.2, 6.3, 9.2",
+                    "Valoración media; buen nivel en literatura del XIX pero mayor dificultad en sintaxis compleja.",
+                    "Reforzar nexos oracionales y ofrecer guiones estructurados para los ensayos breves.",
+                    "Javier Ortega León",
+                    18,
+                    21.74,
+                    78.26,
+                    5,
+                    "Apoyo educativo ordinario y revisión de cuadernos con retroalimentación formativa."
+                ],
+                [
+                    "2026-11-23 09:45:00",
+                    "1º de Bachillerato",
+                    "Bachillerato",
+                    "Lengua Castellana y Literatura I",
+                    "1º BACH A",
+                    "3 situaciones de aprendizaje (La argumentación rigurosa, De la Edad Media al Barroco, Variedades del español)",
+                    "1.1, 1.2, 2.1, 3.1, 4.1, 5.1, 6.1",
+                    "Valoración muy positiva; alta capacidad analítica y buen manejo del léxico culto en comentarios críticos.",
+                    "Exigir mayor precisión terminológica en las figuras retóricas y en la cohesión de párrafos extensos.",
+                    "Lucía Morales Vega",
+                    26,
+                    7.14,
+                    92.86,
+                    2,
+                    "Atención individualizada en orientación de textos académicos y ampliación para alumnado con alto interés."
+                ],
+                [
+                    "2026-11-23 12:15:00",
+                    "1º de Bachillerato",
+                    "Bachillerato",
+                    "Literatura Universal",
+                    "1º BACH B",
+                    "3 situaciones de aprendizaje (Clasicismo grecolatino, Literatura medieval y renacentista, Claves simbólicas)",
+                    "2.1, 2.2, 6.1, 6.2, 7.1",
+                    "Excelente acogida de las lecturas propuestas y buena conexión entre obras clásicas y referentes actuales.",
+                    "Profundizar en la redacción de ensayos comparativos con citas textuales bien integradas.",
+                    "Lucía Morales Vega",
+                    21,
+                    12.5,
+                    87.5,
+                    3,
+                    "Guías de lectura escalonadas y tutorías de apoyo para alumnado incorporado tardíamente a la optativa."
+                ]
+            ];
+
+            /* ------------------------------------------------------------------
+               FUNCIONES AUXILIARES DE FORMATO, ORDENACIÓN Y PARSEO
+               ------------------------------------------------------------------ */
+
+            function showNotice(message, type = 'info') {
+                dom.noticeMessage.textContent = message;
+                dom.noticeBanner.className = `notice-banner visible ${type}`;
+            }
+
+            function hideNotice() {
+                dom.noticeBanner.className = 'notice-banner';
+                dom.noticeMessage.textContent = '';
+            }
+
+            function parseNumber(val, fallback = 0) {
+                if (typeof val === 'number' && !Number.isNaN(val)) return val;
+                if (val === null || val === undefined || String(val).trim() === '') return fallback;
+                const cleaned = String(val)
+                    .replace('%', '')
+                    .replace(',', '.')
+                    .trim();
+                const num = parseFloat(cleaned);
+                return Number.isNaN(num) ? fallback : num;
+            }
+
+            function formatNumber(num) {
+                return new Intl.NumberFormat('es-ES', { maximumFractionDigits: 0 }).format(Math.round(num || 0));
+            }
+
+            function formatPct(num) {
+                const val = typeof num === 'number' && !Number.isNaN(num) ? num : 0;
+                return `${val.toLocaleString('es-ES', { minimumFractionDigits: 1, maximumFractionDigits: 2 })}%`;
+            }
+
+            function extractSituationsCount(text) {
+                if (!text) return 0;
+                const str = String(text).trim();
+                const match = str.match(/(\d+)/);
+                if (match) return parseInt(match[1], 10);
+                return str.length > 0 ? 1 : 0;
+            }
+
+            /**
+             * Extrae códigos o etiquetas de criterios de evaluación a partir de una cadena de texto.
+             */
+            function extractCriteriaList(text) {
+                if (!text) return [];
+                const str = String(text).trim();
+                if (!str || str === '—') return [];
+
+                // Busca patrones numéricos tipo 1.1, 2.3.1 o códigos CE1.1
+                const codeMatches = str.match(/(?:CE\s*)?\d+(?:\.\d+)+/gi);
+                if (codeMatches && codeMatches.length > 0) {
+                    return Array.from(new Set(codeMatches.map(c => c.trim().replace(/\s+/g, ' '))));
+                }
+
+                // Alternativa: separar por comas, punto y coma, barras o saltos de línea
+                return Array.from(
+                    new Set(
+                        str
+                            .split(/[,;|\n]+/)
+                            .map(part => part.trim())
+                            .filter(Boolean)
+                    )
+                );
+            }
+
+            function compareCriteriaCodes(a, b) {
+                const numsA = (String(a).match(/\d+/g) || []).map(Number);
+                const numsB = (String(b).match(/\d+/g) || []).map(Number);
+                const len = Math.max(numsA.length, numsB.length);
+                for (let i = 0; i < len; i++) {
+                    const va = numsA[i] ?? 0;
+                    const vb = numsB[i] ?? 0;
+                    if (va !== vb) return va - vb;
+                }
+                return String(a).localeCompare(String(b), 'es', { numeric: true, sensitivity: 'base' });
+            }
+
+            /**
+             * Asigna un rango de ordenación natural para cursos de ESO, Bachillerato y otros niveles.
+             */
+            function getCourseSortRank(cursoStr) {
+                const s = String(cursoStr || '').toLowerCase().trim();
+                if (!s) return 999;
+
+                if (s.includes('1º') && s.includes('eso')) return 10;
+                if (s.includes('2º') && s.includes('eso')) return 20;
+                if (s.includes('3º') && s.includes('eso')) return 30;
+                if (s.includes('4º') && s.includes('eso')) return 40;
+
+                if (s.includes('1º') && (s.includes('bach') || s.includes('bachillerato'))) return 50;
+                if (s.includes('2º') && (s.includes('bach') || s.includes('bachillerato'))) return 60;
+
+                // Detectar genéricos con número
+                const numMatch = s.match(/([1-6])/);
+                const baseNum = numMatch ? parseInt(numMatch[1], 10) * 10 : 80;
+                if (s.includes('bach')) return 45 + baseNum;
+                if (s.includes('eso')) return baseNum;
+
+                return 100 + baseNum;
+            }
+
+            function compareLevels(a, b) {
+                const rankA = getCourseSortRank(a);
+                const rankB = getCourseSortRank(b);
+                if (rankA !== rankB) return rankA - rankB;
+                return String(a).localeCompare(String(b), 'es', { numeric: true, sensitivity: 'base' });
+            }
+
+            function looksLikeHeaderRow(row) {
+                if (!Array.isArray(row) || row.length === 0) return false;
+                const firstCell = String(row[0] || '').toLowerCase().trim();
+                const secondCell = String(row[1] || '').toLowerCase().trim();
+                const fourthCell = String(row[3] || '').toLowerCase().trim();
+                return (
+                    firstCell.includes('marca') ||
+                    firstCell.includes('timestamp') ||
+                    (secondCell === 'curso' && fourthCell.includes('asignatura'))
+                );
+            }
+
+            /**
+             * Transforma filas crudas (de 15 columnas) en objetos estructurados y normalizados.
+             */
+            function normalizeRows(rows) {
+                if (!Array.isArray(rows)) return [];
+
+                const filteredRows = rows.filter((row, idx) => {
+                    if (!Array.isArray(row)) return false;
+                    const hasAnyContent = row.some(cell => cell !== null && cell !== undefined && String(cell).trim() !== '');
+                    if (!hasAnyContent) return false;
+                    if (idx === 0 && looksLikeHeaderRow(row)) return false;
+                    return true;
+                });
+
+                return filteredRows.map((row, index) => {
+                    const marcaTemporal = String(row[0] ?? '').trim();
+                    const curso = String(row[1] ?? 'Nivel sin especificar').trim() || 'Nivel sin especificar';
+                    const etapa = String(row[2] ?? '').trim();
+                    const asignatura = String(row[3] ?? 'Asignatura sin especificar').trim() || 'Asignatura sin especificar';
+                    const grupo = String(row[4] ?? '').trim();
+                    const situaciones = String(row[5] ?? '').trim();
+                    const criterios = String(row[6] ?? '').trim();
+                    const valoracion = String(row[7] ?? '').trim();
+                    const propuestas = String(row[8] ?? '').trim();
+                    const docente = String(row[9] ?? '').trim();
+
+                    const aprobados = Math.max(0, parseNumber(row[10], 0));
+                    let pctSuspensos = parseNumber(row[11], NaN);
+                    let pctAprobados = parseNumber(row[12], NaN);
+                    const suspensos = Math.max(0, parseNumber(row[13], 0));
+                    const diversidad = String(row[14] ?? '').trim();
+
+                    // Normalizar porcentajes si vienen en formato decimal (0..1) o si faltan
+                    if (!Number.isNaN(pctAprobados) && pctAprobados > 0 && pctAprobados <= 1) {
+                        pctAprobados = pctAprobados * 100;
+                    }
+                    if (!Number.isNaN(pctSuspensos) && pctSuspensos > 0 && pctSuspensos <= 1) {
+                        pctSuspensos = pctSuspensos * 100;
+                    }
+
+                    const totalAlumnos = aprobados + suspensos;
+                    if (Number.isNaN(pctAprobados)) {
+                        pctAprobados = totalAlumnos > 0 ? (aprobados / totalAlumnos) * 100 : 0;
+                    }
+                    if (Number.isNaN(pctSuspensos)) {
+                        pctSuspensos = totalAlumnos > 0 ? (suspensos / totalAlumnos) * 100 : (totalAlumnos > 0 ? 100 - pctAprobados : 0);
+                    }
+
+                    return {
+                        id: index + 1,
+                        marcaTemporal,
+                        curso,
+                        etapa,
+                        asignatura,
+                        grupo,
+                        situaciones,
+                        situacionesCount: extractSituationsCount(situaciones),
+                        criterios,
+                        valoracion,
+                        propuestas,
+                        docente,
+                        aprobados,
+                        pctSuspensos,
+                        pctAprobados,
+                        suspensos,
+                        diversidad
+                    };
+                });
+            }
+
+            /* ------------------------------------------------------------------
+               LECTURA DE ARCHIVOS EXCEL CON SHEETJS
+               ------------------------------------------------------------------ */
+            function handleExcelFile(file) {
+                if (!file) return;
+
+                const validExt = /\.(xlsx|xls|csv)$/i.test(file.name);
+                if (!validExt) {
+                    showNotice('Por favor, selecciona un archivo Excel válido (.xlsx, .xls o .csv).', 'error');
+                    return;
+                }
+
+                if (typeof XLSX === 'undefined') {
+                    showNotice('La librería de lectura de Excel no se ha cargado correctamente. Comprueba tu conexión.', 'error');
+                    return;
+                }
+
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    try {
+                        const data = new Uint8Array(e.target.result);
+                        const workbook = XLSX.read(data, { type: 'array' });
+                        const firstSheetName = workbook.SheetNames[0];
+                        if (!firstSheetName) {
+                            showNotice('El archivo Excel no contiene hojas de cálculo.', 'error');
+                            return;
+                        }
+
+                        const worksheet = workbook.Sheets[firstSheetName];
+                        const rawMatrix = XLSX.utils.sheet_to_json(worksheet, { header: 1, defval: '' });
+                        const normalized = normalizeRows(rawMatrix);
+
+                        if (normalized.length === 0) {
+                            showNotice('No se han encontrado filas de datos válidas en la primera hoja del Excel.', 'error');
+                            return;
+                        }
+
+                        loadDataset(normalized, `Excel: ${file.name}`);
+                        showNotice(`Se han cargado correctamente ${normalized.length} registros desde "${file.name}".`, 'success');
+                    } catch (err) {
+                        console.error('Error al leer el archivo Excel:', err);
+                        showNotice('Ha ocurrido un error al procesar el archivo Excel. Verifica que el formato sea correcto.', 'error');
+                    }
+                };
+
+                reader.onerror = function () {
+                    showNotice('No se ha podido leer el archivo seleccionado.', 'error');
+                };
+
+                reader.readAsArrayBuffer(file);
+            }
+
+            /* ------------------------------------------------------------------
+               CARGA DE DATASET Y ACTUALIZACIÓN DE LA INTERFAZ
+               ------------------------------------------------------------------ */
+            function loadDataset(records, sourceLabel) {
+                state.rawRecords = records;
+                state.sourceLabel = sourceLabel;
+                state.selectedNivel = 'ALL';
+                state.selectedAsignatura = 'ALL';
+
+                populateFilterOptions(records);
+
+                dom.landingSection.classList.add('hidden');
+                dom.workspaceSection.classList.remove('hidden');
+
+                dom.datasetStatusChip.classList.add('active');
+                dom.datasetStatusText.textContent = `${records.length} registros · ${sourceLabel}`;
+
+                switchTab('aprendizaje');
+                renderAllViews();
+            }
+
+            function populateFilterOptions(records) {
+                const niveles = Array.from(new Set(records.map(r => r.curso))).sort(compareLevels);
+                const asignaturas = Array.from(new Set(records.map(r => r.asignatura)))
+                    .sort((a, b) => a.localeCompare(b, 'es', { sensitivity: 'base' }));
+
+                dom.filterNivel.innerHTML = '<option value="ALL">Todos los niveles</option>' +
+                    niveles.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join('');
+
+                dom.filterAsignatura.innerHTML = '<option value="ALL">Todas las asignaturas</option>' +
+                    asignaturas.map(a => `<option value="${escapeHtml(a)}">${escapeHtml(a)}</option>`).join('');
+
+                dom.filterNivel.value = state.selectedNivel;
+                dom.filterAsignatura.value = state.selectedAsignatura;
+            }
+
+            function getFilteredRecords() {
+                return state.rawRecords.filter(rec => {
+                    const matchNivel = state.selectedNivel === 'ALL' || rec.curso === state.selectedNivel;
+                    const matchAsignatura = state.selectedAsignatura === 'ALL' || rec.asignatura === state.selectedAsignatura;
+                    return matchNivel && matchAsignatura;
+                });
+            }
+
+            /**
+             * Agrupa los registros por Nivel/Curso y dentro de cada nivel por Asignatura,
+             * conservando también filas/entradas desglosadas por grupo (A, B, C...).
+             */
+            function groupByLevelAndSubject(records) {
+                const nivelMap = new Map();
+
+                records.forEach(rec => {
+                    if (!nivelMap.has(rec.curso)) {
+                        nivelMap.set(rec.curso, {
+                            curso: rec.curso,
+                            etapas: new Set(),
+                            subjectsMap: new Map(),
+                            allCriteriaSet: new Set(),
+                            items: []
+                        });
+                    }
+                    const nivelObj = nivelMap.get(rec.curso);
+                    if (rec.etapa) nivelObj.etapas.add(rec.etapa);
+                    nivelObj.items.push(rec);
+
+                    const recCriteria = extractCriteriaList(rec.criterios);
+                    recCriteria.forEach(c => nivelObj.allCriteriaSet.add(c));
+
+                    if (!nivelObj.subjectsMap.has(rec.asignatura)) {
+                        nivelObj.subjectsMap.set(rec.asignatura, {
+                            asignatura: rec.asignatura,
+                            curso: rec.curso,
+                            etapa: rec.etapa,
+                            aprobados: 0,
+                            suspensos: 0,
+                            pctAprobadosSum: 0,
+                            pctSuspensosSum: 0,
+                            count: 0,
+                            grupos: [],
+                            docentes: [],
+                            situacionesList: [],
+                            situacionesTotalNum: 0,
+                            criteriosList: [],
+                            valoracionesList: [],
+                            diversidadList: [],
+                            propuestasList: [],
+                            groupRows: []
+                        });
+                    }
+
+                    const subObj = nivelObj.subjectsMap.get(rec.asignatura);
+                    subObj.aprobados += rec.aprobados;
+                    subObj.suspensos += rec.suspensos;
+                    subObj.pctAprobadosSum += rec.pctAprobados;
+                    subObj.pctSuspensosSum += rec.pctSuspensos;
+                    subObj.count += 1;
+                    subObj.situacionesTotalNum += rec.situacionesCount;
+
+                    const groupLabel = rec.grupo || `Registro ${rec.id}`;
+                    if (rec.grupo && !subObj.grupos.includes(rec.grupo)) subObj.grupos.push(rec.grupo);
+                    if (rec.docente && !subObj.docentes.includes(rec.docente)) subObj.docentes.push(rec.docente);
+
+                    const prefix = rec.grupo ? `[${rec.grupo}] ` : '';
+                    if (rec.situaciones) subObj.situacionesList.push(`${prefix}${rec.situaciones}`);
+                    if (rec.criterios) subObj.criteriosList.push(`${prefix}${rec.criterios}`);
+                    if (rec.valoracion) subObj.valoracionesList.push(`${prefix}${rec.valoracion}`);
+                    if (rec.diversidad) subObj.diversidadList.push(`${prefix}${rec.diversidad}`);
+                    if (rec.propuestas) subObj.propuestasList.push(`${prefix}${rec.propuestas}`);
+
+                    subObj.groupRows.push({
+                        grupoLabel: groupLabel,
+                        grupoRaw: rec.grupo,
+                        docente: rec.docente,
+                        aprobados: rec.aprobados,
+                        suspensos: rec.suspensos,
+                        pctAprobados: rec.pctAprobados,
+                        pctSuspensos: rec.pctSuspensos,
+                        situaciones: rec.situaciones,
+                        situacionesCount: rec.situacionesCount,
+                        criteriosRaw: rec.criterios,
+                        criteriosSet: new Set(recCriteria),
+                        valoracion: rec.valoracion,
+                        diversidad: rec.diversidad,
+                        propuestas: rec.propuestas
+                    });
+                });
+
+                const sortedLevels = Array.from(nivelMap.values())
+                    .sort((a, b) => compareLevels(a.curso, b.curso))
+                    .map(lvl => {
+                        const levelAllCriteria = Array.from(lvl.allCriteriaSet).sort(compareCriteriaCodes);
+
+                        const subjects = Array.from(lvl.subjectsMap.values())
+                            .sort((a, b) => a.asignatura.localeCompare(b.asignatura, 'es', { sensitivity: 'base' }))
+                            .map(sub => {
+                                const total = sub.aprobados + sub.suspensos;
+                                const pctAprobados = total > 0
+                                    ? (sub.aprobados / total) * 100
+                                    : (sub.count > 0 ? sub.pctAprobadosSum / sub.count : 0);
+
+                                const pctSuspensos = total > 0
+                                    ? (sub.suspensos / total) * 100
+                                    : (sub.count > 0 ? sub.pctSuspensosSum / sub.count : 0);
+
+                                const sortedGroupRows = [...sub.groupRows].sort((a, b) =>
+                                    String(a.grupoLabel).localeCompare(String(b.grupoLabel), 'es', { numeric: true, sensitivity: 'base' })
+                                );
+
+                                return {
+                                    ...sub,
+                                    totalAlumnos: total,
+                                    pctAprobados,
+                                    pctSuspensos,
+                                    groupRows: sortedGroupRows
+                                };
+                            });
+
+                        const lvlAprobados = subjects.reduce((acc, s) => acc + s.aprobados, 0);
+                        const lvlSuspensos = subjects.reduce((acc, s) => acc + s.suspensos, 0);
+                        const lvlTotal = lvlAprobados + lvlSuspensos;
+                        const lvlPctAprobados = lvlTotal > 0 ? (lvlAprobados / lvlTotal) * 100 : 0;
+                        const lvlPctSuspensos = lvlTotal > 0 ? (lvlSuspensos / lvlTotal) * 100 : 0;
+
+                        return {
+                            curso: lvl.curso,
+                            etapaLabel: Array.from(lvl.etapas).join(' · ') || 'Nivel educativo',
+                            levelAllCriteria,
+                            subjects,
+                            aprobados: lvlAprobados,
+                            suspensos: lvlSuspensos,
+                            totalAlumnos: lvlTotal,
+                            pctAprobados: lvlPctAprobados,
+                            pctSuspensos: lvlPctSuspensos
+                        };
+                    });
+
+                return sortedLevels;
+            }
+
+            /* ------------------------------------------------------------------
+               RENDERIZADO DE KPIS, PESTAÑA 1, PESTAÑA 2 Y GRÁFICOS
+               ------------------------------------------------------------------ */
+            function renderAllViews() {
+                const filtered = getFilteredRecords();
+                const groupedLevels = groupByLevelAndSubject(filtered);
+
+                renderKpis(filtered, groupedLevels);
+                renderAprendizajeTab(groupedLevels);
+                renderSeguimientoTab(groupedLevels);
+                renderCharts(groupedLevels);
+            }
+
+            function renderKpis(records, groupedLevels) {
+                const totalAprobados = records.reduce((acc, r) => acc + r.aprobados, 0);
+                const totalSuspensos = records.reduce((acc, r) => acc + r.suspensos, 0);
+                const totalEvaluados = totalAprobados + totalSuspensos;
+
+                const pctAprob = totalEvaluados > 0 ? (totalAprobados / totalEvaluados) * 100 : 0;
+                const pctSusp = totalEvaluados > 0 ? (totalSuspensos / totalEvaluados) * 100 : 0;
+
+                const uniqueSubjects = new Set(records.map(r => r.asignatura)).size;
+                const totalSituaciones = records.reduce((acc, r) => acc + r.situacionesCount, 0);
+                const uniqueGroups = new Set(records.map(r => r.grupo).filter(Boolean)).size;
+
+                dom.kpiRegistros.textContent = formatNumber(records.length);
+                dom.kpiSubRegistros.textContent = `${groupedLevels.length} nivel(es) · ${uniqueSubjects} asignatura(s)`;
+
+                dom.kpiAprobados.textContent = formatNumber(totalAprobados);
+                dom.kpiPctAprobados.textContent = `${formatPct(pctAprob)} del total evaluado`;
+
+                dom.kpiSuspensos.textContent = formatNumber(totalSuspensos);
+                dom.kpiPctSuspensos.textContent = `${formatPct(pctSusp)} del total evaluado`;
+
+                dom.kpiSituaciones.textContent = formatNumber(totalSituaciones);
+                dom.kpiGrupos.textContent = `${uniqueGroups} grupo(s) registrados`;
+            }
+
+            function renderAprendizajeTab(groupedLevels) {
+                if (groupedLevels.length === 0) {
+                    dom.aprendizajeLevelsContainer.innerHTML = `
+                        <div class="level-section" style="padding:28px; text-align:center; color:var(--text-muted);">
+                            No hay registros que coincidan con el filtro seleccionado.
+                        </div>`;
+                    return;
+                }
+
+                dom.aprendizajeLevelsContainer.innerHTML = groupedLevels.map(lvl => {
+                    const rowsHtml = lvl.subjects.flatMap(sub => {
+                        return sub.groupRows.map(grp => {
+                            const suspClass = grp.pctSuspensos >= 30 ? 'pct-suspenso-alto' : 'pct-suspenso';
+                            const docenteTxt = grp.docente
+                                ? `<span class="meta-sub">Docente: ${escapeHtml(grp.docente)}</span>`
+                                : '';
+
+                            return `
+                                <tr>
+                                    <td>
+                                        <strong>${escapeHtml(sub.asignatura)}</strong>
+                                        ${docenteTxt}
+                                    </td>
+                                    <td>
+                                        <span class="stage-pill">${escapeHtml(grp.grupoLabel)}</span>
+                                    </td>
+                                    <td class="num-col"><strong>${formatNumber(grp.aprobados)}</strong></td>
+                                    <td class="num-col"><strong>${formatNumber(grp.suspensos)}</strong></td>
+                                    <td class="num-col"><span class="pct-chip pct-aprobado">${formatPct(grp.pctAprobados)}</span></td>
+                                    <td class="num-col"><span class="pct-chip ${suspClass}">${formatPct(grp.pctSuspensos)}</span></td>
+                                </tr>
+                            `;
+                        });
+                    }).join('');
+
+                    const lvlSuspClass = lvl.pctSuspensos >= 30 ? 'pct-suspenso-alto' : 'pct-suspenso';
+
+                    return `
+                        <article class="level-section">
+                            <div class="level-header">
+                                <div class="level-title-wrap">
+                                    <h3 class="level-title">${escapeHtml(lvl.curso)}</h3>
+                                    <span class="stage-pill">${escapeHtml(lvl.etapaLabel)}</span>
+                                </div>
+                                <div class="level-summary-pills">
+                                    <span class="mini-badge">Aprobados: <strong>${formatNumber(lvl.aprobados)}</strong></span>
+                                    <span class="mini-badge">Suspensos: <strong>${formatNumber(lvl.suspensos)}</strong></span>
+                                    <span class="mini-badge">Aprob.: <strong>${formatPct(lvl.pctAprobados)}</strong></span>
+                                </div>
+                            </div>
+                            <div class="table-responsive">
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Asignatura</th>
+                                            <th>Grupo</th>
+                                            <th class="num-col">Nº total aprobados</th>
+                                            <th class="num-col">Nº total suspensos</th>
+                                            <th class="num-col">% aprobados</th>
+                                            <th class="num-col">% suspensos</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        ${rowsHtml}
+                                        <tr style="background:#faf8fd; font-weight:600;">
+                                            <td colspan="2">Total ${escapeHtml(lvl.curso)}</td>
+                                            <td class="num-col">${formatNumber(lvl.aprobados)}</td>
+                                            <td class="num-col">${formatNumber(lvl.suspensos)}</td>
+                                            <td class="num-col"><span class="pct-chip pct-aprobado">${formatPct(lvl.pctAprobados)}</span></td>
+                                            <td class="num-col"><span class="pct-chip ${lvlSuspClass}">${formatPct(lvl.pctSuspensos)}</span></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </article>
+                    `;
+                }).join('');
+            }
+
+            function renderCriteriaChecklistHtml(groupCriteriaSet, allCriteriaList, rawText) {
+                if (!allCriteriaList || allCriteriaList.length === 0) {
+                    return `<div class="text-block">${escapeHtml(rawText || '—')}</div>`;
+                }
+
+                const chips = allCriteriaList.map(crit => {
+                    const isWorked = groupCriteriaSet && groupCriteriaSet.has(crit);
+                    const cls = isWorked ? 'worked' : 'unworked';
+                    const mark = isWorked ? '✓' : '○';
+                    const titleAttr = isWorked ? 'Criterio evaluado' : 'Criterio no marcado en este grupo';
+                    return `<span class="criterion-chip ${cls}" title="${titleAttr}">${mark} ${escapeHtml(crit)}</span>`;
+                }).join('');
+
+                return `<div class="criteria-checklist">${chips}</div>`;
+            }
+
+            function renderSeguimientoTab(groupedLevels) {
+                if (groupedLevels.length === 0) {
+                    dom.seguimientoLevelsContainer.innerHTML = `
+                        <div class="level-section" style="padding:28px; text-align:center; color:var(--text-muted);">
+                            No hay registros que coincidan con el filtro seleccionado.
+                        </div>`;
+                    return;
+                }
+
+                dom.seguimientoLevelsContainer.innerHTML = groupedLevels.map(lvl => {
+                    const rowsHtml = lvl.subjects.flatMap(sub => {
+                        return sub.groupRows.map(grp => {
+                            const sitText = grp.situaciones ? escapeHtml(grp.situaciones) : '—';
+                            const criteriaHtml = renderCriteriaChecklistHtml(
+                                grp.criteriosSet,
+                                lvl.levelAllCriteria,
+                                grp.criteriosRaw
+                            );
+                            const valText = grp.valoracion ? escapeHtml(grp.valoracion) : '—';
+                            const divText = grp.diversidad ? escapeHtml(grp.diversidad) : '—';
+                            const propText = grp.propuestas ? escapeHtml(grp.propuestas) : '—';
+
+                            return `
+                                <tr>
+                                    <td>
+                                        <strong>${escapeHtml(sub.asignatura)}</strong>
+                                    </td>
+                                    <td>
+                                        <span class="stage-pill">${escapeHtml(grp.grupoLabel)}</span>
+                                    </td>
+                                    <td>
+                                        <div class="text-block">${sitText}</div>
+                                    </td>
+                                    <td>${criteriaHtml}</td>
+                                    <td>
+                                        <div class="text-block">${valText}</div>
+                                    </td>
+                                    <td>
+                                        <div class="text-block">${divText}</div>
+                                    </td>
+                                    <td>
+                                        <div class="text-block">${propText}</div>
+                                    </td>
+                                </tr>
+                            `;
+                        });
+                    }).join('');
+
+                    return `
+                        <article class="level-section">
+                            <div class="level-header seguimiento-theme">
+                                <div class="level-title-wrap">
+                                    <h3 class="level-title">${escapeHtml(lvl.curso)}</h3>
+                                    <span class="stage-pill">${escapeHtml(lvl.etapaLabel)}</span>
+                                </div>
+                                <div class="level-summary-pills">
+                                    <span class="mini-badge">Asignaturas: <strong>${lvl.subjects.length}</strong></span>
+                                </div>
+                            </div>
+                            <div class="table-responsive">
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Asignatura</th>
+                                            <th>Grupo</th>
+                                            <th>Situaciones trabajadas</th>
+                                            <th>Criterios evaluados</th>
+                                            <th>Valoración general</th>
+                                            <th>Atención a la diversidad</th>
+                                            <th>Propuestas de mejora</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        ${rowsHtml}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </article>
+                    `;
+                }).join('');
+            }
+
+            function escapeHtml(str) {
+                return String(str || '')
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#39;');
+            }
+
+            /* ------------------------------------------------------------------
+               GRÁFICOS CON CHART.JS (TONOS PASTEL + LÍNEAS DE MEDIA)
+               ------------------------------------------------------------------ */
+            function destroyCharts() {
+                Object.keys(state.charts).forEach(key => {
+                    if (state.charts[key] && typeof state.charts[key].destroy === 'function') {
+                        state.charts[key].destroy();
+                    }
+                });
+                state.charts = {};
+            }
+
+            function calcAverage(arr) {
+                if (!Array.isArray(arr) || arr.length === 0) return 0;
+                const sum = arr.reduce((acc, v) => acc + (Number(v) || 0), 0);
+                return Number((sum / arr.length).toFixed(2));
+            }
+
+            function buildBarWithMeanDatasets(labels, aprobValues, suspValues, aprobLabel, suspLabel, aprobStyle, suspStyle) {
+                const meanAprob = calcAverage(aprobValues);
+                const meanSusp = calcAverage(suspValues);
+                const len = labels.length;
+
+                return {
+                    labels,
+                    datasets: [
+                        {
+                            type: 'bar',
+                            label: aprobLabel,
+                            data: aprobValues,
+                            backgroundColor: aprobStyle.bg,
+                            borderColor: aprobStyle.border,
+                            borderWidth: 1.5,
+                            borderRadius: 6,
+                            order: 2
+                        },
+                        {
+                            type: 'bar',
+                            label: suspLabel,
+                            data: suspValues,
+                            backgroundColor: suspStyle.bg,
+                            borderColor: suspStyle.border,
+                            borderWidth: 1.5,
+                            borderRadius: 6,
+                            order: 2
+                        },
+                        {
+                            type: 'line',
+                            label: `Media ${aprobLabel} (${meanAprob.toLocaleString('es-ES', { maximumFractionDigits: 2 })})`,
+                            data: new Array(len).fill(meanAprob),
+                            borderColor: '#1e8e3e',
+                            backgroundColor: '#1e8e3e',
+                            borderWidth: 2.2,
+                            borderDash: [6, 4],
+                            pointRadius: 0,
+                            pointHoverRadius: 4,
+                            fill: false,
+                            tension: 0,
+                            order: 1
+                        },
+                        {
+                            type: 'line',
+                            label: `Media ${suspLabel} (${meanSusp.toLocaleString('es-ES', { maximumFractionDigits: 2 })})`,
+                            data: new Array(len).fill(meanSusp),
+                            borderColor: '#d93025',
+                            backgroundColor: '#d93025',
+                            borderWidth: 2.2,
+                            borderDash: [4, 4],
+                            pointRadius: 0,
+                            pointHoverRadius: 4,
+                            fill: false,
+                            tension: 0,
+                            order: 1
+                        }
+                    ]
+                };
+            }
+
+            function renderCharts(groupedLevels) {
+                if (typeof Chart === 'undefined') return;
+                destroyCharts();
+
+                if (groupedLevels.length === 0) return;
+
+                // Datos agregados por nivel/curso
+                const levelLabels = groupedLevels.map(l => l.curso);
+                const levelAprobCounts = groupedLevels.map(l => l.aprobados);
+                const levelSuspCounts = groupedLevels.map(l => l.suspensos);
+                const levelAprobPct = groupedLevels.map(l => Number(l.pctAprobados.toFixed(2)));
+                const levelSuspPct = groupedLevels.map(l => Number(l.pctSuspensos.toFixed(2)));
+
+                // Datos agregados por asignatura
+                const subjectMap = new Map();
+                groupedLevels.forEach(lvl => {
+                    lvl.subjects.forEach(sub => {
+                        if (!subjectMap.has(sub.asignatura)) {
+                            subjectMap.set(sub.asignatura, { aprobados: 0, suspensos: 0 });
+                        }
+                        const agg = subjectMap.get(sub.asignatura);
+                        agg.aprobados += sub.aprobados;
+                        agg.suspensos += sub.suspensos;
+                    });
+                });
+
+                const subjectLabels = Array.from(subjectMap.keys())
+                    .sort((a, b) => a.localeCompare(b, 'es', { sensitivity: 'base' }));
+                const subjectAprobCounts = subjectLabels.map(k => subjectMap.get(k).aprobados);
+                const subjectSuspCounts = subjectLabels.map(k => subjectMap.get(k).suspensos);
+                const subjectAprobPct = subjectLabels.map(k => {
+                    const { aprobados, suspensos } = subjectMap.get(k);
+                    const tot = aprobados + suspensos;
+                    return tot > 0 ? Number(((aprobados / tot) * 100).toFixed(2)) : 0;
+                });
+                const subjectSuspPct = subjectLabels.map(k => {
+                    const { aprobados, suspensos } = subjectMap.get(k);
+                    const tot = aprobados + suspensos;
+                    return tot > 0 ? Number(((suspensos / tot) * 100).toFixed(2)) : 0;
+                });
+
+                const pastelApprovedStyle = {
+                    bg: 'rgba(116, 198, 157, 0.78)',
+                    border: 'rgba(44, 110, 79, 0.9)'
+                };
+                const pastelFailedStyle = {
+                    bg: 'rgba(244, 172, 138, 0.82)',
+                    border: 'rgba(156, 79, 36, 0.9)'
+                };
+                const violetApprovedStyle = {
+                    bg: 'rgba(167, 146, 212, 0.78)',
+                    border: 'rgba(107, 82, 153, 0.9)'
+                };
+                const roseFailedStyle = {
+                    bg: 'rgba(235, 152, 180, 0.78)',
+                    border: 'rgba(143, 61, 92, 0.9)'
+                };
+
+                const commonOptions = {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                            labels: {
+                                font: { family: 'Inter, sans-serif', size: 11.5 },
+                                color: '#23272f',
+                                usePointStyle: true,
+                                boxWidth: 10
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            ticks: {
+                                font: { family: 'Inter, sans-serif', size: 11 },
+                                color: '#5f6672'
+                            },
+                            grid: { display: false }
+                        },
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                font: { family: 'Inter, sans-serif', size: 11 },
+                                color: '#5f6672'
+                            },
+                            grid: { color: 'rgba(230, 226, 220, 0.7)' }
+                        }
+                    }
+                };
+
+                state.charts.countsLevel = new Chart(document.getElementById('chartCountsByLevel'), {
+                    type: 'bar',
+                    data: buildBarWithMeanDatasets(
+                        levelLabels,
+                        levelAprobCounts,
+                        levelSuspCounts,
+                        'Aprobados',
+                        'Suspensos',
+                        pastelApprovedStyle,
+                        pastelFailedStyle
+                    ),
+                    options: commonOptions
+                });
+
+                state.charts.pctLevel = new Chart(document.getElementById('chartPercentagesByLevel'), {
+                    type: 'bar',
+                    data: buildBarWithMeanDatasets(
+                        levelLabels,
+                        levelAprobPct,
+                        levelSuspPct,
+                        '% Aprobados',
+                        '% Suspensos',
+                        pastelApprovedStyle,
+                        pastelFailedStyle
+                    ),
+                    options: {
+                        ...commonOptions,
+                        scales: {
+                            ...commonOptions.scales,
+                            y: {
+                                ...commonOptions.scales.y,
+                                max: 100
+                            }
+                        }
+                    }
+                });
+
+                state.charts.countsSubject = new Chart(document.getElementById('chartCountsBySubject'), {
+                    type: 'bar',
+                    data: buildBarWithMeanDatasets(
+                        subjectLabels,
+                        subjectAprobCounts,
+                        subjectSuspCounts,
+                        'Aprobados',
+                        'Suspensos',
+                        violetApprovedStyle,
+                        roseFailedStyle
+                    ),
+                    options: commonOptions
+                });
+
+                state.charts.pctSubject = new Chart(document.getElementById('chartPercentagesBySubject'), {
+                    type: 'bar',
+                    data: buildBarWithMeanDatasets(
+                        subjectLabels,
+                        subjectAprobPct,
+                        subjectSuspPct,
+                        '% Aprobados',
+                        '% Suspensos',
+                        violetApprovedStyle,
+                        roseFailedStyle
+                    ),
+                    options: {
+                        ...commonOptions,
+                        scales: {
+                            ...commonOptions.scales,
+                            y: {
+                                ...commonOptions.scales.y,
+                                max: 100
+                            }
+                        }
+                    }
+                });
+
+                // Gráficas por cada nivel y etapa comparando aprobados y suspensos de cada grupo A, B, C...
+                const levelGroupChartsContainer = document.getElementById('levelGroupChartsContainer');
+                if (levelGroupChartsContainer) {
+                    levelGroupChartsContainer.innerHTML = groupedLevels.map((lvl, idx) => {
+                        const canvasId = `chartLevelGroups_${idx}`;
+                        return `
+                            <div class="chart-box">
+                                <h4>${escapeHtml(lvl.curso)} · ${escapeHtml(lvl.etapaLabel)} (Grupos A, B, C...)</h4>
+                                <div class="chart-canvas-wrap">
+                                    <canvas id="${canvasId}"></canvas>
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+
+                    groupedLevels.forEach((lvl, idx) => {
+                        const canvasId = `chartLevelGroups_${idx}`;
+                        const canvasEl = document.getElementById(canvasId);
+                        if (!canvasEl) return;
+
+                        // Agrupar por grupo dentro del nivel (por si hay varias asignaturas en el mismo grupo)
+                        const groupMap = new Map();
+                        lvl.subjects.forEach(sub => {
+                            sub.groupRows.forEach(grp => {
+                                const key = `${grp.grupoLabel} (${sub.asignatura})`;
+                                if (!groupMap.has(key)) {
+                                    groupMap.set(key, { aprobados: 0, suspensos: 0 });
+                                }
+                                const entry = groupMap.get(key);
+                                entry.aprobados += grp.aprobados;
+                                entry.suspensos += grp.suspensos;
+                            });
+                        });
+
+                        const groupLabels = Array.from(groupMap.keys());
+                        const groupAprob = groupLabels.map(k => groupMap.get(k).aprobados);
+                        const groupSusp = groupLabels.map(k => groupMap.get(k).suspensos);
+
+                        state.charts[canvasId] = new Chart(canvasEl, {
+                            type: 'bar',
+                            data: buildBarWithMeanDatasets(
+                                groupLabels,
+                                groupAprob,
+                                groupSusp,
+                                'Aprobados',
+                                'Suspensos',
+                                pastelApprovedStyle,
+                                pastelFailedStyle
+                            ),
+                            options: commonOptions
+                        });
+                    });
+                }
+            }
+
+            /* ------------------------------------------------------------------
+               EXPORTACIÓN A PDF PROFESIONAL CON PORTADA Y TONOS PASTEL
+               ------------------------------------------------------------------ */
+            function exportFullReportToPdf() {
+                if (!window.jspdf || !window.jspdf.jsPDF) {
+                    showNotice('La librería jsPDF no está disponible en este momento.', 'error');
+                    return;
+                }
+
+                const records = getFilteredRecords();
+                if (records.length === 0) {
+                    showNotice('No hay datos disponibles para exportar en PDF.', 'error');
+                    return;
+                }
+
+                try {
+                    const { jsPDF } = window.jspdf;
+                    const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+                    const pageWidth = doc.internal.pageSize.getWidth();
+                    const pageHeight = doc.internal.pageSize.getHeight();
+                    const margin = 14;
+
+                    // Paleta pastel RGB
+                    const pastelLavanda = [230, 222, 245];
+                    const pastelMenta = [216, 239, 227];
+                    const pastelMelocoton = [250, 227, 212];
+                    const pastelCielo = [220, 236, 248];
+                    const textoOscuro = [35, 39, 47];
+                    const textoGris = [95, 102, 114];
+                    const moradoPastelOscuro = [107, 82, 153];
+                    const verdePastelOscuro = [44, 110, 79];
+
+                    const groupedLevels = groupByLevelAndSubject(records);
+
+                    // ==============================================================
+                    // PORTADA DEL INFORME (PÁGINA 1)
+                    // ==============================================================
+                    doc.setFillColor(...pastelLavanda);
+                    doc.rect(0, 0, pageWidth, 88, 'F');
+
+                    doc.setFillColor(...pastelMenta);
+                    doc.rect(0, 88, pageWidth, 28, 'F');
+
+                    doc.setFillColor(...pastelMelocoton);
+                    doc.roundedRect(margin, 22, pageWidth - margin * 2, 10, 4, 4, 'F');
+
+                    doc.setFont('helvetica', 'bold');
+                    doc.setFontSize(9.5);
+                    doc.setTextColor(...textoOscuro);
+                    doc.text('DEPARTAMENTO DE LENGUA CASTELLANA Y LITERATURA', pageWidth / 2, 28.5, { align: 'center' });
+
+                    doc.setFontSize(22);
+                    doc.setTextColor(...moradoPastelOscuro);
+                    doc.text('Informe de Resultados y', pageWidth / 2, 52, { align: 'center' });
+                    doc.text('Seguimiento de la Programación', pageWidth / 2, 63, { align: 'center' });
+
+                    const fechaHoy = new Date().toLocaleDateString('es-ES', {
+                        day: '2-digit',
+                        month: 'long',
+                        year: 'numeric'
+                    });
+                    doc.setFont('helvetica', 'normal');
+                    doc.setFontSize(9.5);
+                    doc.setTextColor(...verdePastelOscuro);
+                    doc.text(`Fecha de emisión: ${fechaHoy}`, pageWidth / 2, 102, { align: 'center' });
+
+                    // Resumen global en tarjetas pastel en la portada
+                    const totalAprob = records.reduce((a, b) => a + b.aprobados, 0);
+                    const totalSusp = records.reduce((a, b) => a + b.suspensos, 0);
+                    const totalEval = totalAprob + totalSusp;
+                    const pctAprobGlobal = totalEval > 0 ? (totalAprob / totalEval) * 100 : 0;
+                    const pctSuspGlobal = totalEval > 0 ? (totalSusp / totalEval) * 100 : 0;
+                    const totalSit = records.reduce((a, b) => a + b.situacionesCount, 0);
+
+                    // Desglose de aprobados y suspensos por asignatura
+                    const subjectTotalsMap = new Map();
+                    groupedLevels.forEach(lvl => {
+                        lvl.subjects.forEach(sub => {
+                            if (!subjectTotalsMap.has(sub.asignatura)) {
+                                subjectTotalsMap.set(sub.asignatura, { aprobados: 0, suspensos: 0 });
+                            }
+                            const entry = subjectTotalsMap.get(sub.asignatura);
+                            entry.aprobados += sub.aprobados;
+                            entry.suspensos += sub.suspensos;
+                        });
+                    });
+
+                    const sortedSubjectsCover = Array.from(subjectTotalsMap.entries())
+                        .sort((a, b) => a[0].localeCompare(b[0], 'es', { sensitivity: 'base' }));
+
+                    const aprobBySubjectLines = sortedSubjectsCover.map(
+                        ([asig, vals]) => `• ${asig}: ${formatNumber(vals.aprobados)}`
+                    );
+                    const suspBySubjectLines = sortedSubjectsCover.map(
+                        ([asig, vals]) => `• ${asig}: ${formatNumber(vals.suspensos)}`
+                    );
+                    const sitByLevelLines = groupedLevels.map(lvl => {
+                        const lvlSit = lvl.subjects.reduce((acc, s) => acc + s.situacionesTotalNum, 0);
+                        return `• ${lvl.curso}: ${formatNumber(lvlSit)}`;
+                    });
+
+                    const cardW = (pageWidth - margin * 2 - 8) / 2;
+                    const topCardH = Math.max(42, 24 + Math.max(aprobBySubjectLines.length, suspBySubjectLines.length) * 4.2);
+                    const bottomCardY = 124 + topCardH + 8;
+                    const bottomCardH = Math.max(36, 22 + sitByLevelLines.length * 4.2);
+
+                    // Tarjeta 1: Total aprobados + desglose por asignatura
+                    doc.setFillColor(...pastelMenta);
+                    doc.roundedRect(margin, 124, cardW, topCardH, 4, 4, 'F');
+                    doc.setFont('helvetica', 'bold');
+                    doc.setFontSize(8.5);
+                    doc.setTextColor(...textoGris);
+                    doc.text('TOTAL APROBADOS', margin + 6, 134);
+                    doc.setFontSize(12.5);
+                    doc.setTextColor(...textoOscuro);
+                    doc.text(`${formatNumber(totalAprob)} (${formatPct(pctAprobGlobal)})`, margin + 6, 144);
+                    doc.setFont('helvetica', 'normal');
+                    doc.setFontSize(7.8);
+                    aprobBySubjectLines.forEach((line, idx) => {
+                        doc.text(line, margin + 6, 151 + idx * 4.2, { maxWidth: cardW - 12 });
+                    });
+
+                    // Tarjeta 2: Total suspensos + desglose por asignatura
+                    doc.setFillColor(...pastelMelocoton);
+                    doc.roundedRect(margin + cardW + 8, 124, cardW, topCardH, 4, 4, 'F');
+                    doc.setFont('helvetica', 'bold');
+                    doc.setFontSize(8.5);
+                    doc.setTextColor(...textoGris);
+                    doc.text('TOTAL SUSPENSOS', margin + cardW + 14, 134);
+                    doc.setFontSize(12.5);
+                    doc.setTextColor(...textoOscuro);
+                    doc.text(`${formatNumber(totalSusp)} (${formatPct(pctSuspGlobal)})`, margin + cardW + 14, 144);
+                    doc.setFont('helvetica', 'normal');
+                    doc.setFontSize(7.8);
+                    suspBySubjectLines.forEach((line, idx) => {
+                        doc.text(line, margin + cardW + 14, 151 + idx * 4.2, { maxWidth: cardW - 12 });
+                    });
+
+                    // Tarjeta 3: Situaciones trabajadas + desglose por niveles (ocupa el ancho completo)
+                    doc.setFillColor(...pastelLavanda);
+                    doc.roundedRect(margin, bottomCardY, pageWidth - margin * 2, bottomCardH, 4, 4, 'F');
+                    doc.setFont('helvetica', 'bold');
+                    doc.setFontSize(8.5);
+                    doc.setTextColor(...textoGris);
+                    doc.text('SITUACIONES TRABAJADAS POR NIVELES', margin + 6, bottomCardY + 10);
+                    doc.setFontSize(12);
+                    doc.setTextColor(...textoOscuro);
+                    doc.text(`${formatNumber(totalSit)} situación(es) en total`, margin + 6, bottomCardY + 19);
+                    doc.setFont('helvetica', 'normal');
+                    doc.setFontSize(8);
+                    sitByLevelLines.forEach((line, idx) => {
+                        doc.text(line, margin + 6, bottomCardY + 26 + idx * 4.2, { maxWidth: pageWidth - margin * 2 - 12 });
+                    });
+
+                    // Caja informativa al pie de portada
+                    const infoBoxY = Math.min(pageHeight - 44, bottomCardY + bottomCardH + 8);
+                    doc.setFillColor(250, 248, 253);
+                    doc.roundedRect(margin, infoBoxY, pageWidth - margin * 2, 28, 4, 4, 'F');
+                    doc.setFont('helvetica', 'bold');
+                    doc.setFontSize(9.2);
+                    doc.setTextColor(...moradoPastelOscuro);
+                    doc.text('Contenido del informe:', margin + 6, infoBoxY + 9);
+                    doc.setFont('helvetica', 'normal');
+                    doc.setFontSize(8.5);
+                    doc.setTextColor(...textoOscuro);
+                    doc.text('• Apartado 1 · Análisis del aprendizaje: aprobados, suspensos y porcentajes por nivel, asignatura y grupo.', margin + 6, infoBoxY + 16);
+                    doc.text('• Apartado 2 · Seguimiento de la programación: situaciones, criterios, valoración, diversidad y mejoras por grupo.', margin + 6, infoBoxY + 22.5);
+
+                    // ==============================================================
+                    // SECCIÓN 1: ANÁLISIS DEL APRENDIZAJE
+                    // ==============================================================
+                    doc.addPage();
+                    let yPos = 18;
+
+                    doc.setFillColor(...pastelLavanda);
+                    doc.roundedRect(margin, yPos - 6, pageWidth - margin * 2, 12, 3, 3, 'F');
+                    doc.setFont('helvetica', 'bold');
+                    doc.setFontSize(12);
+                    doc.setTextColor(...moradoPastelOscuro);
+                    doc.text('1. ANÁLISIS DEL APRENDIZAJE (POR NIVEL, ASIGNATURA Y GRUPO)', margin + 4, yPos + 2);
+                    yPos += 14;
+
+                    groupedLevels.forEach(lvl => {
+                        if (yPos > pageHeight - 45) {
+                            doc.addPage();
+                            yPos = 18;
+                        }
+
+                        doc.setFont('helvetica', 'bold');
+                        doc.setFontSize(10.5);
+                        doc.setTextColor(...textoOscuro);
+                        doc.text(`${lvl.curso} (${lvl.etapaLabel})`, margin, yPos);
+                        yPos += 4;
+
+                        const bodyRows = lvl.subjects.flatMap(sub =>
+                            sub.groupRows.map(grp => [
+                                sub.asignatura + (grp.docente ? `\nDocente: ${grp.docente}` : ''),
+                                grp.grupoLabel,
+                                formatNumber(grp.aprobados),
+                                formatNumber(grp.suspensos),
+                                formatPct(grp.pctAprobados),
+                                formatPct(grp.pctSuspensos)
+                            ])
+                        );
+
+                        bodyRows.push([
+                            `Total ${lvl.curso}`,
+                            'Todos',
+                            formatNumber(lvl.aprobados),
+                            formatNumber(lvl.suspensos),
+                            formatPct(lvl.pctAprobados),
+                            formatPct(lvl.pctSuspensos)
+                        ]);
+
+                        doc.autoTable({
+                            startY: yPos,
+                            head: [['Asignatura', 'Grupo', 'Aprobados', 'Suspensos', '% Aprobados', '% Suspensos']],
+                            body: bodyRows,
+                            margin: { left: margin, right: margin },
+                            theme: 'grid',
+                            styles: {
+                                font: 'helvetica',
+                                fontSize: 8.2,
+                                cellPadding: 2.4,
+                                textColor: textoOscuro
+                            },
+                            headStyles: {
+                                fillColor: pastelCielo,
+                                textColor: textoOscuro,
+                                fontStyle: 'bold'
+                            },
+                            columnStyles: {
+                                2: { halign: 'right' },
+                                3: { halign: 'right' },
+                                4: { halign: 'right' },
+                                5: { halign: 'right' }
+                            },
+                            didParseCell: function (data) {
+                                if (data.row.index === bodyRows.length - 1 && data.section === 'body') {
+                                    data.cell.styles.fillColor = pastelLavanda;
+                                    data.cell.styles.fontStyle = 'bold';
+                                }
+                            }
+                        });
+
+                        yPos = doc.lastAutoTable.finalY + 9;
+                    });
+
+                    // ==============================================================
+                    // SECCIÓN 2: SEGUIMIENTO DE LA PROGRAMACIÓN
+                    // ==============================================================
+                    doc.addPage();
+                    yPos = 18;
+
+                    doc.setFillColor(...pastelMenta);
+                    doc.roundedRect(margin, yPos - 6, pageWidth - margin * 2, 12, 3, 3, 'F');
+                    doc.setFont('helvetica', 'bold');
+                    doc.setFontSize(12);
+                    doc.setTextColor(...verdePastelOscuro);
+                    doc.text('2. SEGUIMIENTO DE LA PROGRAMACIÓN DIDÁCTICA (POR GRUPO)', margin + 4, yPos + 2);
+                    yPos += 14;
+
+                    groupedLevels.forEach(lvl => {
+                        if (yPos > pageHeight - 45) {
+                            doc.addPage();
+                            yPos = 18;
+                        }
+
+                        doc.setFont('helvetica', 'bold');
+                        doc.setFontSize(10.5);
+                        doc.setTextColor(...textoOscuro);
+                        doc.text(`${lvl.curso} (${lvl.etapaLabel})`, margin, yPos);
+                        yPos += 4;
+
+                        const progRows = lvl.subjects.flatMap(sub =>
+                            sub.groupRows.map(grp => {
+                                const criteriosFormatted = lvl.levelAllCriteria && lvl.levelAllCriteria.length > 0
+                                    ? lvl.levelAllCriteria
+                                        .map(c => (grp.criteriosSet.has(c) ? `✓ ${c}` : `· ${c}`))
+                                        .join('\n')
+                                    : (grp.criteriosRaw || '—');
+
+                                return {
+                                    cells: [
+                                        sub.asignatura,
+                                        grp.grupoLabel,
+                                        grp.situaciones || '—',
+                                        criteriosFormatted,
+                                        grp.valoracion || '—',
+                                        grp.diversidad || '—',
+                                        grp.propuestas || '—'
+                                    ],
+                                    criteriosSet: grp.criteriosSet
+                                };
+                            })
+                        );
+
+                        doc.autoTable({
+                            startY: yPos,
+                            head: [[
+                                'Asignatura',
+                                'Grupo',
+                                'Situaciones trabajadas',
+                                'Criterios evaluados',
+                                'Valoración general',
+                                'Atención diversidad',
+                                'Propuestas mejora'
+                            ]],
+                            body: progRows.map(r => r.cells),
+                            margin: { left: margin, right: margin },
+                            theme: 'grid',
+                            styles: {
+                                font: 'helvetica',
+                                fontSize: 7.5,
+                                cellPadding: 2.2,
+                                textColor: textoOscuro,
+                                overflow: 'linebreak',
+                                valign: 'top'
+                            },
+                            headStyles: {
+                                fillColor: pastelMelocoton,
+                                textColor: textoOscuro,
+                                fontStyle: 'bold'
+                            },
+                            columnStyles: {
+                                0: { cellWidth: 25 },
+                                1: { cellWidth: 16 },
+                                2: { cellWidth: 31 },
+                                3: { cellWidth: 28 },
+                                4: { cellWidth: 28 },
+                                5: { cellWidth: 31 },
+                                6: { cellWidth: 18 }
+                            },
+                            didParseCell: function (data) {
+                                if (data.section === 'body' && data.column.index === 3) {
+                                    const rowMeta = progRows[data.row.index];
+                                    const rawCell = String(data.cell.raw || '');
+                                    const lines = rawCell.split('\n');
+                                    const hasAnyWorked = lines.some(line => line.trim().startsWith('✓'));
+                                    if (hasAnyWorked) {
+                                        data.cell.styles.fontStyle = 'bold';
+                                    }
+                                    if (rowMeta && lines.length === 1 && !lines[0].trim().startsWith('✓')) {
+                                        data.cell.styles.textColor = textoGris;
+                                    }
+                                }
+                            }
+                        });
+
+                        yPos = doc.lastAutoTable.finalY + 9;
+                    });
+
+                    // ==============================================================
+                    // ENCABEZADOS Y NUMERACIÓN DE PÁGINAS EN TODAS LAS PÁGINAS
+                    // ==============================================================
+                    const pageCount = doc.internal.getNumberOfPages();
+                    for (let i = 1; i <= pageCount; i++) {
+                        doc.setPage(i);
+                        if (i > 1) {
+                            doc.setFont('helvetica', 'italic');
+                            doc.setFontSize(7.8);
+                            doc.setTextColor(...textoGris);
+                            doc.text(
+                                'Departamento de Lengua Castellana y Literatura · Informe Departamental',
+                                margin,
+                                9
+                            );
+                        }
+
+                        doc.setFont('helvetica', 'normal');
+                        doc.setFontSize(8);
+                        doc.setTextColor(...textoGris);
+                        doc.text(
+                            `El loco de la mochila (2026) · Página ${i} de ${pageCount}`,
+                            pageWidth - margin,
+                            pageHeight - 8,
+                            { align: 'right' }
+                        );
+                    }
+
+                    doc.save('Informe_Lengua_Castellana_y_Literatura.pdf');
+                    showNotice('El informe PDF se ha generado y descargado correctamente.', 'success');
+                } catch (err) {
+                    console.error('Error al generar el PDF:', err);
+                    showNotice('Ha ocurrido un error al generar el archivo PDF.', 'error');
+                }
+            }
+
+            /* ------------------------------------------------------------------
+               CAMBIO DE PESTAÑAS Y REINICIO DE DATOS
+               ------------------------------------------------------------------ */
+            function switchTab(tabName) {
+                state.activeTab = tabName;
+
+                Object.keys(dom.tabButtons).forEach(key => {
+                    const isSelected = key === tabName;
+                    dom.tabButtons[key].classList.toggle('active', isSelected);
+                    dom.tabButtons[key].setAttribute('aria-selected', String(isSelected));
+                });
+
+                Object.keys(dom.tabPanels).forEach(key => {
+                    dom.tabPanels[key].classList.toggle('hidden', key !== tabName);
+                });
+
+                // Los filtros de nivel y asignatura aplican a Análisis del aprendizaje y Seguimiento
+                if (tabName === 'aprendizaje') {
+                    renderCharts(groupByLevelAndSubject(getFilteredRecords()));
+                }
+            }
+
+            function resetApplicationData() {
+                destroyCharts();
+                state.rawRecords = [];
+                state.sourceLabel = '';
+                state.selectedNivel = 'ALL';
+                state.selectedAsignatura = 'ALL';
+                state.activeTab = 'aprendizaje';
+
+                dom.excelFileInput.value = '';
+                dom.filterNivel.innerHTML = '<option value="ALL">Todos los niveles</option>';
+                dom.filterAsignatura.innerHTML = '<option value="ALL">Todas las asignaturas</option>';
+
+                dom.workspaceSection.classList.add('hidden');
+                dom.landingSection.classList.remove('hidden');
+
+                dom.datasetStatusChip.classList.remove('active');
+                dom.datasetStatusText.textContent = 'Sin datos cargados';
+
+                closeModal(dom.confirmResetModal);
+                showNotice('Se han borrado los datos de la sesión. Ya puedes adjuntar un nuevo Excel o realizar una prueba.', 'info');
+            }
+
+            /* ------------------------------------------------------------------
+               CONTROL DE MODALES
+               ------------------------------------------------------------------ */
+            function openModal(modalEl) {
+                modalEl.classList.add('open');
+            }
+
+            function closeModal(modalEl) {
+                modalEl.classList.remove('open');
+            }
+
+            /* ------------------------------------------------------------------
+               REGISTRO DE EVENTOS
+               ------------------------------------------------------------------ */
+            function bindEvents() {
+                // Cerrar aviso
+                dom.closeNoticeBtn.addEventListener('click', hideNotice);
+
+                // Modal instrucciones
+                dom.openInstructionsBtn.addEventListener('click', () => openModal(dom.instructionsModal));
+                dom.closeInstructionsBtn.addEventListener('click', () => closeModal(dom.instructionsModal));
+                dom.acceptInstructionsBtn.addEventListener('click', () => closeModal(dom.instructionsModal));
+                dom.instructionsModal.addEventListener('click', (e) => {
+                    if (e.target === dom.instructionsModal) closeModal(dom.instructionsModal);
+                });
+
+                // Botón prueba con datos ficticios
+                dom.loadDemoBtn.addEventListener('click', () => {
+                    const demoNormalized = normalizeRows(DEMO_ROWS);
+                    loadDataset(demoNormalized, 'Datos ficticios de prueba');
+                    showNotice('Se han cargado datos ficticios de ejemplo para probar la aplicación.', 'success');
+                });
+
+                // Carga de Excel por clic y drag & drop
+                dom.selectFileBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    dom.excelFileInput.click();
+                });
+
+                dom.dropzone.addEventListener('click', () => {
+                    dom.excelFileInput.click();
+                });
+
+                dom.dropzone.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        dom.excelFileInput.click();
+                    }
+                });
+
+                dom.excelFileInput.addEventListener('change', (e) => {
+                    if (e.target.files && e.target.files[0]) {
+                        handleExcelFile(e.target.files[0]);
+                    }
+                });
+
+                ['dragenter', 'dragover'].forEach(evtName => {
+                    dom.dropzone.addEventListener(evtName, (e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        dom.dropzone.classList.add('drag-over');
+                    });
+                });
+
+                ['dragleave', 'drop'].forEach(evtName => {
+                    dom.dropzone.addEventListener(evtName, (e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        dom.dropzone.classList.remove('drag-over');
+                    });
+                });
+
+                dom.dropzone.addEventListener('drop', (e) => {
+                    const files = e.dataTransfer && e.dataTransfer.files;
+                    if (files && files[0]) {
+                        handleExcelFile(files[0]);
+                    }
+                });
+
+                // Cambio de pestañas
+                Object.keys(dom.tabButtons).forEach(key => {
+                    dom.tabButtons[key].addEventListener('click', () => switchTab(key));
+                });
+
+                // Filtros globales
+                dom.filterNivel.addEventListener('change', (e) => {
+                    state.selectedNivel = e.target.value;
+                    renderAllViews();
+                });
+
+                dom.filterAsignatura.addEventListener('change', (e) => {
+                    state.selectedAsignatura = e.target.value;
+                    renderAllViews();
+                });
+
+                // Exportación PDF
+                dom.exportPdfBtn.addEventListener('click', exportFullReportToPdf);
+
+                // Modal confirmación de borrado de datos
+                dom.resetDataBtn.addEventListener('click', () => openModal(dom.confirmResetModal));
+                dom.closeResetModalBtn.addEventListener('click', () => closeModal(dom.confirmResetModal));
+                dom.cancelResetBtn.addEventListener('click', () => closeModal(dom.confirmResetModal));
+                dom.confirmResetBtn.addEventListener('click', resetApplicationData);
+                dom.confirmResetModal.addEventListener('click', (e) => {
+                    if (e.target === dom.confirmResetModal) closeModal(dom.confirmResetModal);
+                });
+
+                // Cerrar modales con Escape
+                document.addEventListener('keydown', (e) => {
+                    if (e.key === 'Escape') {
+                        closeModal(dom.instructionsModal);
+                        closeModal(dom.confirmResetModal);
+                    }
+                });
+            }
+
+            // Inicialización
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', bindEvents);
+            } else {
+                bindEvents();
+            }
+        })();
+    </script>
+</body>
+</html>
